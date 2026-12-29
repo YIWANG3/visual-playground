@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>visual-playground — Personal Visual Design Sandbox</title>
+  <style>
+    :root {
+      --bg: #121214;
+      --panel: #17181d;
+      --elev: #1f2128;
+      --chalk: #f5eed8;
+      --white: #ffffff;
+      --muted: #9e9a90;
+      --line: rgba(245, 238, 216, 0.11);
+      --line-hi: rgba(245, 238, 216, 0.28);
+      --mono: "SF Mono", Menlo, Monaco, ui-monospace, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--chalk);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 48px 24px 72px;
+    }
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 6px 0 0;
+      font-size: 34px;
+      color: var(--white);
+      letter-spacing: -0.025em;
+    }
+    .sub {
+      margin: 8px 0 0;
+      font-size: 14.5px;
+      color: var(--muted);
+      max-width: 620px;
+    }
+    .exp-head {
+      margin: 36px 0 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .exp-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .exp-icons { display: flex; }
+    .exp-icons img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      margin-left: -6px;
+    }
+    .exp-icons img:first-child { margin-left: 0; }
+    .exp-title h2 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--white);
+    }
+    .pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(245, 238, 216, 0.07);
+      border: 1px solid var(--line);
+      color: var(--chalk);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 180ms ease, border-color 180ms ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--line-hi);
+    }
+    .thumb {
+      height: 150px;
+      background: #0e0f12;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .body {
+      padding: 16px 18px 18px;
+      border-top: 1px solid var(--line);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .body h3 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--white);
+    }
+    .body p {
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .link-row {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--chalk);
+    }
+    .files-strip {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .files-strip code {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--chalk);
+      background: rgba(245, 238, 216, 0.06);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .future {
+      margin-top: 36px;
+      padding: 24px;
+      border-radius: 18px;
+      border: 1.5px dashed rgba(245, 238, 216, 0.16);
+      color: var(--muted);
+      font-size: 13.5px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <div class="eyebrow">YIWANG3 / VISUAL-PLAYGROUND</div>
+        <h1>Visual Playground</h1>
+        <p class="sub">个人产品（AfterFrame · Light Diffusion · TrackCrate 等）的视觉设计实验场。在这里快速测试风格、插画、组件与排版，成熟后再迁移回正式仓库。</p>
+      </div>
+      <span class="pill">experiments/01 · chalk-prism</span>
+    </header>
+
+    <section>
+      <div class="exp-head">
+        <div class="exp-title">
+          <div class="exp-icons">
+            <img src="./experiments/chalk-prism/icons/AfterFrame/AfterFrame_512.png" alt="AfterFrame" />
+            <img src="./experiments/chalk-prism/icons/LightDiffusion/LightDiffusion_512.png" alt="Light Diffusion" />
+            <img src="./experiments/chalk-prism/icons/TrackCrate/TrackCrate_512.png" alt="TrackCrate" />
+          </div>
+          <h2>01 · Chalk &amp; Prism（黑板粉笔 × 厚涂油画棒）</h2>
+        </div>
+        <span class="pill">24 张插画 · 3 套图标 · 85/12/3 UI 体系</span>
+      </div>
+
+      <div class="grid">
+        <a class="card" href="./experiments/chalk-prism/prototypes/ui-refactor.html">
+          <div class="thumb"><img src="./experiments/chalk-prism/illustrations/18_ui_import_dropzone.jpg" alt="UI Refactor" style="object-fit:contain;background:#121214" /></div>
+          <div class="body">
+            <div>
+              <h3>三款 App UI 视觉重构案例</h3>
+              <p>Light Diffusion、AfterFrame、TrackCrate 的工作态、空态、AI 加载态与 85/12/3 组件原子库。</p>
+            </div>
+            <div class="link-row">prototypes/ui-refactor.html →</div>
+          </div>
+        </a>
+
+        <a class="card" href="./experiments/chalk-prism/prototypes/website.html">
+          <div class="thumb"><img src="./experiments/chalk-prism/illustrations/01_hero_trilogy_wide.jpg" alt="Website Sample" /></div>
+          <div class="body">
+            <div>
+              <h3>官网杂志画廊样板</h3>
+              <p>整合 16 张概念插画、中英切换、抽象主视觉切换与竖版海报压字预览的完整单页官网。</p>
+            </div>
+            <div class="link-row">prototypes/website.html →</div>
+          </div>
+        </a>
+
+        <a class="card" href="./experiments/chalk-prism/prototypes/illustrations.html">
+          <div class="thumb"><img src="./experiments/chalk-prism/illustrations/15_abstract_refraction_wide.jpg" alt="Illustrations" /></div>
+          <div class="body">
+            <div>
+              <h3>24 张概念插画分类画廊</h3>
+              <p>按 16:9 宽幅、1:1 功能/UI 状态、3:4 竖版海报与纯抽象筛选，支持全屏灯箱看原图。</p>
+            </div>
+            <div class="link-row">prototypes/illustrations.html →</div>
+          </div>
+        </a>
+
+        <a class="card" href="./experiments/chalk-prism/prototypes/brand-assets.html">
+          <div class="thumb"><img src="./experiments/chalk-prism/brand-assets/vi-brand-board.png" alt="Brand Assets" /></div>
+          <div class="body">
+            <div>
+              <h3>GitHub 头图与社媒宣传包</h3>
+              <p>明暗双版 GitHub 个人主页 Banner、三仓 1280×640 OG 封面、小红书/X 宣传图与 VI 总板。</p>
+            </div>
+            <div class="link-row">prototypes/brand-assets.html →</div>
+          </div>
+        </a>
+      </div>
+
+      <div class="files-strip">
+        <span>规范与工程 Token：<code>experiments/chalk-prism/DESIGN_GUIDE.md</code> · <code>tokens/ChalkPrismTokens.swift</code> · <code>tokens/tokens.css</code></span>
+        <span>图标成品：<code>icons/{AfterFrame,LightDiffusion,TrackCrate}/</code></span>
+      </div>
+    </section>
+
+    <section class="future">
+      <div>
+        <strong style="color:var(--chalk)">下一套实验方向预留位</strong> — 在 <code>experiments/&lt;new-style&gt;/</code> 新建目录即可独立探索其他视觉体系，不影响现有实验。
+      </div>
+      <span class="pill">experiments/02 · TBD</span>
+    </section>
+  </div>
+</body>
+</html>

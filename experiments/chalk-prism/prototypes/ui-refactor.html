@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chalk &amp; Prism — UI Visual Refactor Case Studies &amp; Component Kit</title>
+  <style>
+    :root {
+      --bg-canvas: #0d0e11;
+      --bg-base: #121214;
+      --bg-panel: #17181d;
+      --bg-elev: #1f2128;
+      --bg-hover: #282b34;
+      --ink-strong: #ffffff;
+      --ink-primary: #f5eed8;
+      --ink-sec: #a4a095;
+      --ink-muted: #6d6a62;
+      --line: rgba(245, 238, 216, 0.09);
+      --line-sub: rgba(245, 238, 216, 0.15);
+      --line-focus: rgba(245, 238, 216, 0.30);
+      --red: #eb3d31;
+      --orange: #f57e25;
+      --yellow: #f6ca2d;
+      --green: #2bb85b;
+      --cyan: #22b6e6;
+      --blue: #346be8;
+      --violet: #a442e6;
+      --spectrum: linear-gradient(90deg, #eb3d31 0%, #f57e25 17%, #f6ca2d 34%, #2bb85b 52%, #22b6e6 68%, #346be8 84%, #a442e6 100%);
+      --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      --font-mono: "SF Mono", Menlo, Monaco, ui-monospace, monospace;
+      --font-chalk: "Bradley Hand", "Chalkboard SE", cursive;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg-base);
+      color: var(--ink-primary);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.55;
+    }
+
+    button { font-family: inherit; }
+
+    /* Sticky Top Studio Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(18, 18, 20, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0 22px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-strong);
+      white-space: nowrap;
+    }
+    .brand .tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-sec);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line-sub);
+    }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      padding: 4px;
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+    .tabs button {
+      border: 0;
+      background: transparent;
+      color: var(--ink-sec);
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 150ms ease;
+    }
+    .tabs button.active {
+      background: var(--ink-primary);
+      color: #121214;
+      font-weight: 600;
+    }
+
+    .page {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 28px 22px 72px;
+    }
+    .hidden { display: none !important; }
+
+    /* Section Header */
+    .case-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .case-head .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-sec);
+    }
+    .case-head h1 {
+      margin: 4px 0 0;
+      font-size: 26px;
+      color: var(--ink-strong);
+      letter-spacing: -0.02em;
+    }
+    .case-head p {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-sec);
+      max-width: 660px;
+    }
+    .state-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: var(--bg-panel);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+    }
+    .state-pills button {
+      border: 0;
+      background: transparent;
+      color: var(--ink-sec);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .state-pills button.active {
+      background: var(--bg-hover);
+      color: var(--ink-strong);
+      font-weight: 600;
+    }
+
+    /* Realistic macOS App Window Frame */
+    .mac-win {
+      background: var(--bg-canvas);
+      border: 1px solid var(--line-sub);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.58);
+    }
+    .mac-bar {
+      height: 40px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--line);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--ink-sec);
+    }
+    .traffic {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+    .traffic span {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .win-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+    .win-title img { width: 18px; height: 18px; object-fit: contain; }
+
+    /* Shared UI Primitives */
+    .melt {
+      display: block;
+      -webkit-mask-image: radial-gradient(ellipse 90% 88% at 50% 50%, #000 72%, transparent 100%);
+      mask-image: radial-gradient(ellipse 90% 88% at 50% 50%, #000 72%, transparent 100%);
+    }
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(245, 238, 216, 0.06);
+      border: 1px solid var(--line);
+      color: var(--ink-sec);
+      font-variant-numeric: tabular-nums;
+    }
+    .btn-chalk {
+      background: var(--ink-primary);
+      color: #121214;
+      border: 0;
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 140ms ease, transform 120ms ease;
+    }
+    .btn-chalk:hover { opacity: 0.92; }
+    .btn-chalk:active { transform: scale(0.98); }
+    .btn-ghost {
+      background: rgba(245, 238, 216, 0.06);
+      color: var(--ink-primary);
+      border: 1px solid var(--line-sub);
+      border-radius: 9px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 140ms ease;
+    }
+    .btn-ghost:hover { background: rgba(245, 238, 216, 0.11); }
+    .btn-prism {
+      background: var(--bg-elev);
+      color: var(--ink-primary);
+      border: 1px solid var(--line-sub);
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 180ms ease;
+    }
+    .btn-prism:hover, .btn-prism.glow {
+      border-color: rgba(245, 238, 216, 0.34);
+      box-shadow: 0 0 0 1px rgba(34, 182, 230, 0.35), 0 6px 20px -6px rgba(164, 66, 230, 0.38), 0 4px 16px -6px rgba(245, 126, 37, 0.32);
+    }
+    .prog-track {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(245, 238, 216, 0.10);
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--spectrum);
+    }
+    .dropzone {
+      background: var(--bg-base);
+      border: 1.5px dashed rgba(245, 238, 216, 0.22);
+      border-radius: 18px;
+      padding: 36px 24px;
+      text-align: center;
+      transition: all 180ms ease;
+    }
+    .dropzone.active {
+      border-color: var(--ink-primary);
+      background: radial-gradient(circle at 75% 80%, rgba(245, 126, 37, 0.11), transparent 55%), var(--bg-base);
+    }
+
+    /* LIGHT DIFFUSION LAYOUT */
+    .ld-grid {
+      display: grid;
+      grid-template-columns: 210px 1fr 300px;
+      min-height: 540px;
+    }
+    .ld-side {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--line);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ld-right {
+      background: var(--bg-panel);
+      border-left: 1px solid var(--line);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ver-item {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: rgba(245, 238, 216, 0.03);
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .ver-item.active {
+      background: rgba(34, 182, 230, 0.12);
+      border-color: rgba(34, 182, 230, 0.42);
+      color: var(--ink-strong);
+    }
+    .ver-item .meta {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .ld-canvas {
+      background: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px;
+    }
+    .photo-box {
+      position: relative;
+      height: 360px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .split-before { clip-path: inset(0 calc(100% - var(--split, 56%)) 0 0); }
+    .split-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--split, 56%);
+      width: 1.5px;
+      background: var(--ink-primary);
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+      pointer-events: none;
+    }
+    .chat-bubble {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .chat-user {
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      color: var(--ink-primary);
+    }
+    .chat-ai {
+      background: rgba(34, 182, 230, 0.08);
+      border: 1px solid rgba(34, 182, 230, 0.24);
+      color: #e6f6fc;
+    }
+
+    /* AFTERFRAME LAYOUT */
+    .af-grid {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: 540px;
+    }
+    .af-side {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--line);
+      padding: 14px;
+      font-size: 12.5px;
+    }
+    .af-nav-row {
+      padding: 7px 10px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--ink-sec);
+      margin-bottom: 3px;
+    }
+    .af-nav-row.active {
+      background: rgba(245, 126, 37, 0.14);
+      color: var(--ink-strong);
+      font-weight: 600;
+    }
+    .af-main {
+      background: var(--bg-canvas);
+      padding: 14px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .af-facets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .facet-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      border: 1px solid var(--line-sub);
+      color: var(--ink-primary);
+    }
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .p-tile {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid var(--line);
+      background: var(--bg-panel);
+      display: flex;
+      flex-direction: column;
+    }
+    .p-tile.selected {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 2px rgba(245, 126, 37, 0.25);
+    }
+    .p-thumb {
+      height: 118px;
+      padding: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .p-meta {
+      padding: 7px 9px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-sec);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* TRACKCRATE MENU BAR POPOVER STAGE */
+    .tc-desktop {
+      border-radius: 18px;
+      border: 1px solid var(--line-sub);
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 75% 15%, rgba(164, 66, 230, 0.14), transparent 44%),
+        radial-gradient(circle at 25% 85%, rgba(34, 182, 230, 0.08), transparent 46%),
+        #0c0d10;
+      min-height: 540px;
+      display: flex;
+      flex-direction: column;
+    }
+    .macos-menubar {
+      height: 30px;
+      background: rgba(23, 24, 29, 0.85);
+      border-bottom: 1px solid var(--line);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-primary);
+    }
+    .tc-popover-wrap {
+      flex: 1;
+      padding: 22px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .tc-popover {
+      width: 430px;
+      max-width: 100%;
+      background: rgba(23, 24, 29, 0.94);
+      border: 1px solid var(--line-sub);
+      border-radius: 18px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+    .tc-row {
+      padding: 10px 12px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid transparent;
+    }
+    .tc-row.playing {
+      background: rgba(164, 66, 230, 0.12);
+      border-color: rgba(164, 66, 230, 0.36);
+    }
+
+    /* COMPONENT KIT & TOKENS */
+    .kit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .kit-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+    }
+    .kit-card h3 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      color: var(--ink-strong);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ratio-bar {
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid var(--line-sub);
+      margin: 12px 0 16px;
+    }
+    .code-box {
+      background: #0d0e11;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-primary);
+      overflow-x: auto;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* DESIGN ANNOTATION FOOTNOTE */
+    .notes-strip {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .note-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 12.5px;
+      color: var(--ink-sec);
+    }
+    .note-box strong {
+      display: block;
+      color: var(--ink-primary);
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--ink-primary);
+      color: #121214;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 180ms ease;
+      z-index: 90;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .ld-grid, .af-grid, .kit-grid, .notes-strip { grid-template-columns: 1fr; }
+      .photo-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+  <!-- READY_STATE: embedded -->
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../../../index.html" class="brand" style="text-decoration:none" title="返回 visual-playground">
+        <img data-icon="ld" alt="" style="width:24px;height:24px" />
+        <span>UI 视觉重构案例集</span>
+        <span class="tag">85 / 12 / 3</span>
+      </a>
+
+      <nav class="tabs" role="tablist">
+        <button id="t-ld" class="active" onclick="switchTab('ld')">Light Diffusion 案例</button>
+        <button id="t-af" onclick="switchTab('af')">AfterFrame 案例</button>
+        <button id="t-tc" onclick="switchTab('tc')">TrackCrate 案例</button>
+        <button id="t-kit" onclick="switchTab('kit')">规范与组件原子库</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- ================================================================ -->
+    <!-- TAB 1: LIGHT DIFFUSION UI REFACTOR CASE STUDY                    -->
+    <!-- ================================================================ -->
+    <section id="pane-ld">
+      <div class="case-head">
+        <div>
+          <div class="eyebrow">UI REFACTOR CASE 01 · NATIVE MACOS SWIFTUI</div>
+          <h1>Light Diffusion — 暗房修图台重构样板</h1>
+          <p>85% 极低彩度中性黑曜石保证修图不偏色，12% 暖白粉笔字与虚线圈选呼应品牌，3% 天青主强调与光谱进度只在 AI 重绘与版本高亮时点亮。</p>
+        </div>
+        <div class="state-pills">
+          <button id="ld-s-work" class="active" onclick="setLDState('work')">修图工作态</button>
+          <button id="ld-s-empty" onclick="setLDState('empty')">空画布拖入态</button>
+          <button id="ld-s-ai" onclick="setLDState('ai')">AI 重绘中 &amp; 导出完成</button>
+        </div>
+      </div>
+
+      <div class="mac-win">
+        <div class="mac-bar">
+          <div class="traffic">
+            <span style="background:#eb3d31"></span><span style="background:#f6ca2d"></span><span style="background:#2bb85b"></span>
+          </div>
+          <div class="win-title">
+            <img data-icon="ld" alt="" />
+            <span>Light Diffusion — Alpenglow_0428.ARW</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="kbd">G 图库</span>
+            <span class="kbd">\ 对比</span>
+            <span class="kbd">⌘E 导出</span>
+          </div>
+        </div>
+
+        <!-- LD STATE A: WORKING DARKROOM -->
+        <div id="ld-work" class="ld-grid">
+          <aside class="ld-side">
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--ink-muted);letter-spacing:0.1em;margin-bottom:4px">VERSIONS · 4</div>
+            <div class="ver-item"><div>v00 原片 RAW</div><div class="meta">Redlamp v21 · 原始显影</div></div>
+            <div class="ver-item"><div>v01 水平矫正</div><div class="meta">本地几何 · 0.4s</div></div>
+            <div class="ver-item"><div>v02 提亮山脚暗部</div><div class="meta">圈选 ① · 本地调色</div></div>
+            <div class="ver-item active">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span>v03 日照金山暖光</span>
+                <span style="width:7px;height:7px;border-radius:50%;background:var(--cyan)"></span>
+              </div>
+              <div class="meta" style="color:var(--ink-sec)">ACP + Redlamp · 强度 82</div>
+            </div>
+            <div style="margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink-muted)">
+              来自 AfterFrame 图库：<br /><span style="font-family:var(--font-mono);color:var(--ink-sec)">Iceland.afcatalog</span>
+            </div>
+          </aside>
+
+          <div class="ld-canvas">
+            <div id="ld-stage" class="photo-box" style="--split:56%">
+              <!-- After (warm alpenglow) -->
+              <div style="position:absolute;inset:0;background:linear-gradient(180deg,#1a2342 0%,#b85346 44%,#f2b25c 64%,#202636 100%)">
+                <svg viewBox="0 0 600 360" style="width:100%;height:100%" preserveAspectRatio="none">
+                  <polygon points="0,360 175,142 325,258 465,118 600,360" fill="#25202b" />
+                  <polygon points="175,142 246,204 205,224" fill="#f59e56" opacity="0.9" />
+                  <polygon points="465,118 538,216 468,224" fill="#f7ca68" opacity="0.92" />
+                </svg>
+              </div>
+              <!-- Before (cool flat RAW) -->
+              <div class="split-before" style="position:absolute;inset:0;background:linear-gradient(180deg,#1b2130 0%,#3a455a 48%,#556072 68%,#151921 100%)">
+                <svg viewBox="0 0 600 360" style="width:100%;height:100%" preserveAspectRatio="none">
+                  <polygon points="0,360 175,142 325,258 465,118 600,360" fill="#171b23" />
+                  <polygon points="175,142 246,204 205,224" fill="#5c6676" opacity="0.6" />
+                  <polygon points="465,118 538,216 468,224" fill="#687284" opacity="0.6" />
+                </svg>
+              </div>
+              <div class="split-line"></div>
+              <!-- Hand-drawn Warm Chalk Dashed Selection Lasso -->
+              <svg viewBox="0 0 600 360" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">
+                <ellipse cx="470" cy="182" rx="84" ry="52" fill="none" stroke="#f5eed8" stroke-width="2.2" stroke-dasharray="8 6" opacity="0.92" />
+                <circle cx="394" cy="144" r="12" fill="#22b6e6" />
+                <text x="394" y="148" text-anchor="middle" fill="#121214" font-size="12" font-weight="700">1</text>
+              </svg>
+              <span class="kbd" style="position:absolute;top:12px;left:12px;background:rgba(13,14,17,0.72)">原片 v00</span>
+              <span class="kbd" style="position:absolute;top:12px;right:12px;background:rgba(13,14,17,0.72);color:var(--yellow)">修后 v03</span>
+            </div>
+
+            <!-- Quiet Bottom Darkroom Control Bar -->
+            <div style="margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:12px;background:var(--bg-panel);border:1px solid var(--line)">
+              <div style="display:flex;gap:6px;align-items:center">
+                <button class="btn-ghost" style="padding:5px 10px;font-size:12px;border-color:rgba(34,182,230,0.45);color:var(--ink-strong)">M 圈选</button>
+                <button class="btn-ghost" style="padding:5px 10px;font-size:12px">W 自动选区</button>
+                <button class="btn-ghost" style="padding:5px 10px;font-size:12px">S 保护笔</button>
+                <button class="btn-ghost" style="padding:5px 10px;font-size:12px">Q 去除</button>
+              </div>
+              <label style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink-sec)">
+                <span>对比位置</span>
+                <input type="range" min="12" max="88" value="56" oninput="document.getElementById('ld-stage').style.setProperty('--split', this.value + '%')" style="width:130px;accent-color:var(--cyan);cursor:pointer" />
+              </label>
+            </div>
+          </div>
+
+          <aside class="ld-right">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-muted);letter-spacing:0.1em">CONVERSATION</span>
+                <span class="kbd">⌘P 预设</span>
+              </div>
+              <div class="chat-bubble chat-user">① 给右侧山峰补一点日照金山的暖光，天空压半档高光，雪坡细节别糊。</div>
+              <div class="chat-bubble chat-ai">
+                已通过 <strong>Redlamp 本机显影</strong>完成局部暖调与高光回拉，存为 <code>v03</code>。如需彻底替换天空云层，可点下方启动重绘。
+                <div style="margin-top:10px;display:flex;gap:8px">
+                  <button class="btn-prism glow" onclick="setLDState('ai')">✦ 开始重绘选区</button>
+                  <button class="btn-ghost" style="padding:6px 10px;font-size:12px">撤回</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="background:var(--bg-base);border:1px solid var(--line-sub);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--ink-muted)">
+              <span>继续描述：比如“再通透一点”…</span>
+              <span class="kbd" style="color:var(--ink-primary)">↵</span>
+            </div>
+          </aside>
+        </div>
+
+        <!-- LD STATE B: EMPTY DROPZONE -->
+        <div id="ld-empty" class="hidden" style="min-height:540px;background:var(--bg-base);display:flex;align-items:center;justify-content:center;padding:36px">
+          <div id="ld-dz" class="dropzone" style="max-width:520px;width:100%" onclick="this.classList.toggle('active')">
+            <img data-art="18" alt="Import Dropzone" class="melt" style="width:210px;height:210px;margin:0 auto 14px" />
+            <h2 style="margin:0;font-size:20px;color:var(--ink-strong)">拖入照片、文件夹或 AfterFrame 图库</h2>
+            <p style="margin:8px 0 20px;font-size:13.5px;color:var(--ink-sec)">原片保留在你的硬盘，支持 RAW / HEIF / JPEG 与 <code style="font-family:var(--font-mono)">.afcatalog</code> 无损直连。（点此框可体验拖入悬停光效）</p>
+            <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
+              <button class="btn-chalk" onclick="event.stopPropagation();setLDState('work')">导入照片 <span style="opacity:0.65;font-family:var(--font-mono)">⌘O</span></button>
+              <button class="btn-ghost" onclick="event.stopPropagation();setLDState('work')">打开 AfterFrame 图库 <span style="opacity:0.65;font-family:var(--font-mono)">⌥⌘O</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LD STATE C: AI PROCESSING + EXPORT COMPLETE -->
+        <div id="ld-ai" class="hidden" style="min-height:540px;background:var(--bg-base);padding:32px;display:grid;grid-template-columns:repeat(2,1fr);gap:24px;align-items:center">
+          <div style="background:var(--bg-panel);border:1px solid var(--line-sub);border-radius:18px;padding:28px;text-align:center">
+            <img data-art="19" alt="AI Thinking" class="melt" style="width:176px;height:176px;margin:0 auto 14px" />
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--cyan);letter-spacing:0.12em">ANTIGRAVITY REPAINT · STEP 2/3</div>
+            <h3 style="margin:6px 0 8px;font-size:18px;color:var(--ink-strong)">正在重绘选区 ① 并匹配原片颗粒…</h3>
+            <p style="margin:0 0 18px;font-size:13px;color:var(--ink-sec)">仅发送 1536px 选区裁片与黑白蒙版，原片不会上传。你可以切换去修下一张照片。</p>
+            <div class="prog-track" style="max-width:300px;margin:0 auto 14px"><div class="prog-fill" style="width:68%"></div></div>
+            <button class="btn-ghost" onclick="setLDState('work')">取消等待 <span class="kbd" style="margin-left:4px">⌘.</span></button>
+          </div>
+
+          <div style="background:var(--bg-panel);border:1px solid var(--line-sub);border-radius:18px;padding:28px;text-align:center">
+            <img data-art="20" alt="Export Complete" class="melt" style="width:176px;height:176px;margin:0 auto 14px" />
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--green);letter-spacing:0.12em">EXPORT COMPLETE · 16-BIT DISPLAY P3</div>
+            <h3 style="margin:6px 0 8px;font-size:18px;color:var(--ink-strong)">已从原片重渲并导出 12 张成品</h3>
+            <p style="margin:0 0 18px;font-size:13px;color:var(--ink-sec)"><code>~/Pictures/Export/Alpenglow-LightDiffusion-v03.tiff</code></p>
+            <div style="display:flex;justify-content:center;gap:10px">
+              <button class="btn-chalk" onclick="showToast('在访达中显示导出目录')">在访达中查看</button>
+              <button class="btn-ghost" onclick="setLDState('work')">返回画布</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes-strip">
+        <div class="note-box"><strong>画布 100% 中性暗灰 (#0D0E11)</strong>照片外围不加任何彩色渐变或暖色底，保证摄影师判断白平衡绝对准确。</div>
+        <div class="note-box"><strong>手绘感落到「选区与空态」</strong>圈选虚线用暖粉笔白 #F5EED8；拖入、加载与导出弹窗无缝融入手绘插画 18 / 19 / 20。</div>
+        <div class="note-box"><strong>光谱严格克制在 3%</strong>日常操作用暖白按钮与天青高亮；7 色光谱只用于 AI 按钮悬停光边与处理进度条。</div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: AFTERFRAME UI REFACTOR CASE STUDY                         -->
+    <!-- ================================================================ -->
+    <section id="pane-af" class="hidden">
+      <div class="case-head">
+        <div>
+          <div class="eyebrow">UI REFACTOR CASE 02 · ELECTRON + REACT + TAILWIND</div>
+          <h1>AfterFrame — 本机摄影图库工作区重构样板</h1>
+          <p>用暖粉笔排版替代冷硬灰白，用橘橙油画棒 #F57E25 锚定目标收藏夹与选中态，并用 10 / 11 / 13 插画赋予人物宠物、Split 切图与空图库极强记忆点。</p>
+        </div>
+        <div class="state-pills">
+          <button id="af-s-lib" class="active" onclick="setAFState('lib')">图库浏览工作态</button>
+          <button id="af-s-empty" onclick="setAFState('empty')">功能空态与引导合集</button>
+        </div>
+      </div>
+
+      <div class="mac-win">
+        <div class="mac-bar">
+          <div class="traffic">
+            <span style="background:#eb3d31"></span><span style="background:#f6ca2d"></span><span style="background:#2bb85b"></span>
+          </div>
+          <div class="win-title">
+            <img data-icon="af" alt="" />
+            <span>AfterFrame — Iceland-2026.afcatalog</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="kbd">P 留用</span>
+            <span class="kbd">B 加入目标集</span>
+            <span class="kbd">I 详情</span>
+          </div>
+        </div>
+
+        <div id="af-lib" class="af-grid">
+          <aside class="af-side">
+            <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--ink-muted);letter-spacing:0.12em;margin-bottom:8px">LIBRARY</div>
+            <div class="af-nav-row active"><span>全部照片</span><span class="kbd" style="color:var(--orange)">4,812</span></div>
+            <div class="af-nav-row"><span>人物与宠物</span><span>319</span></div>
+            <div class="af-nav-row"><span>相似图聚类</span><span>24</span></div>
+            <div class="af-nav-row"><span>拍摄统计</span><span>2026</span></div>
+
+            <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--ink-muted);letter-spacing:0.12em;margin:18px 0 8px">COLLECTIONS</div>
+            <div class="af-nav-row" style="color:var(--ink-primary)">
+              <span>精选出图 <span style="margin-left:5px;font-family:var(--font-mono);font-size:10px;padding:1px 5px;border-radius:4px;background:var(--orange);color:#121214;font-weight:700">B</span></span>
+              <span>148</span>
+            </div>
+            <div class="af-nav-row"><span>└ 雪山日落</span><span>62</span></div>
+            <div class="af-nav-row"><span>└ 小红书三联切图</span><span>18</span></div>
+            <div class="af-nav-row"><span>缺原片需重链</span><span style="color:var(--red)">3</span></div>
+
+            <div style="margin-top:26px;padding:10px;border-radius:10px;background:var(--bg-base);border:1px solid var(--line)">
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-sec);margin-bottom:6px">
+                <span>AI 端侧聚类</span><span style="font-family:var(--font-mono)">84%</span>
+              </div>
+              <div class="prog-track"><div class="prog-fill" style="width:84%"></div></div>
+            </div>
+          </aside>
+
+          <div class="af-main">
+            <div class="af-facets">
+              <span class="facet-pill" style="border-color:rgba(245,126,37,0.45)">Leica Q3 · 28mm</span>
+              <span class="facet-pill">f/1.7 – f/4.0</span>
+              <span class="facet-pill" style="color:var(--yellow)">★★★★+</span>
+              <span class="facet-pill" style="color:var(--green)">● Pick</span>
+              <span class="facet-pill">JPG+RAW 合并</span>
+              <button class="btn-ghost" style="margin-left:auto;padding:4px 10px;font-size:11.5px" onclick="setAFState('empty')">查看空态插画规范 →</button>
+            </div>
+
+            <div class="photo-grid">
+              <div class="p-tile selected">
+                <div class="p-thumb" style="background:linear-gradient(135deg,#253352,#e57f51)">
+                  <span class="kbd" style="background:rgba(13,14,17,0.68);color:var(--green)">●</span>
+                  <span class="kbd" style="background:rgba(13,14,17,0.68);color:var(--ink-primary)">JPG+RAW</span>
+                </div>
+                <div class="p-meta"><span>L1004812</span><span style="color:var(--yellow)">★★★★★</span></div>
+              </div>
+              <div class="p-tile">
+                <div class="p-thumb" style="background:linear-gradient(135deg,#1d3d3c,#38a873)">
+                  <span class="kbd" style="background:rgba(13,14,17,0.68);color:var(--green)">●</span>
+                  <span class="kbd" style="background:rgba(13,14,17,0.68)">RAW</span>
+                </div>
+                <div class="p-meta"><span>L1004819</span><span style="color:var(--yellow)">★★★★</span></div>
+              </div>
+              <div class="p-tile">
+                <div class="p-thumb" style="background:linear-gradient(135deg,#3a234a,#db599e)">
+                  <span class="kbd" style="background:rgba(13,14,17,0.68);color:var(--orange)">Split 3×</span>
+                  <span class="kbd" style="background:rgba(13,14,17,0.68)">JPG</span>
+                </div>
+                <div class="p-meta"><span>L1004825</span><span style="color:var(--yellow)">★★★★★</span></div>
+              </div>
+              <div class="p-tile">
+                <div class="p-thumb" style="background:linear-gradient(135deg,#2d2b24,#d9b44a)">
+                  <span></span>
+                  <span class="kbd" style="background:rgba(13,14,17,0.68)">JPG+RAW</span>
+                </div>
+                <div class="p-meta"><span>L1004831</span><span style="color:var(--yellow)">★★★★</span></div>
+              </div>
+              <div class="p-tile">
+                <div class="p-thumb" style="background:linear-gradient(135deg,#1c2a42,#3599db)">
+                  <span class="kbd" style="background:rgba(13,14,17,0.68);color:var(--green)">●</span>
+                  <span class="kbd" style="background:rgba(13,14,17,0.68)">HEIF</span>
+                </div>
+                <div class="p-meta"><span>L1004840</span><span style="color:var(--yellow)">★★★★★</span></div>
+              </div>
+              <div class="p-tile">
+                <div class="p-thumb" style="background:linear-gradient(135deg,#381f22,#eb5a46)">
+                  <span></span>
+                  <span class="kbd" style="background:rgba(13,14,17,0.68)">RAW</span>
+                </div>
+                <div class="p-meta"><span>L1004844</span><span style="color:var(--yellow)">★★★</span></div>
+              </div>
+              <div class="p-tile">
+                <div class="p-thumb" style="background:linear-gradient(135deg,#242d38,#647e96)">
+                  <span class="kbd" style="background:rgba(13,14,17,0.68);color:var(--green)">●</span>
+                  <span class="kbd" style="background:rgba(13,14,17,0.68)">JPG+RAW</span>
+                </div>
+                <div class="p-meta"><span>L1004851</span><span style="color:var(--yellow)">★★★★</span></div>
+              </div>
+              <div class="p-tile">
+                <div class="p-thumb" style="background:linear-gradient(135deg,#2b233a,#8a5bd6)">
+                  <span></span>
+                  <span class="kbd" style="background:rgba(13,14,17,0.68)">VIDEO</span>
+                </div>
+                <div class="p-meta"><span>C0041.MOV</span><span style="color:var(--yellow)">★★★★</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="af-empty" class="hidden" style="min-height:540px;background:var(--bg-base);padding:28px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch">
+          <div style="background:var(--bg-panel);border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center;display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <img data-art="10" alt="People & Pets" class="melt" style="width:170px;height:170px;margin:0 auto 12px" />
+              <h3 style="margin:0 0 6px;font-size:16px;color:var(--ink-strong)">开启端侧人物与宠物识别</h3>
+              <p style="margin:0;font-size:12.5px;color:var(--ink-sec)">全部人脸与猫狗聚类在 Mac 本机完成，数据仅保存在当前 .afcatalog 图库。</p>
+            </div>
+            <button class="btn-chalk" style="margin-top:16px" onclick="setAFState('lib')">扫描当前图库</button>
+          </div>
+
+          <div style="background:var(--bg-panel);border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center;display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <img data-art="11" alt="Split" class="melt" style="width:170px;height:170px;margin:0 auto 12px" />
+              <h3 style="margin:0 0 6px;font-size:16px;color:var(--ink-strong)">宽幅全景无缝切图</h3>
+              <p style="margin:0;font-size:12.5px;color:var(--ink-sec)">选一张宽幅作品按 3:4 或 4:5 自动切分多图，完美适配小红书与 Instagram 轮播。</p>
+            </div>
+            <button class="btn-ghost" style="margin-top:16px" onclick="setAFState('lib')">选择一张照片开始</button>
+          </div>
+
+          <div style="background:var(--bg-panel);border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center;display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <img data-art="13" alt="Empty Search" class="melt" style="width:170px;height:170px;margin:0 auto 12px" />
+              <h3 style="margin:0 0 6px;font-size:16px;color:var(--ink-strong)">没有符合当前条件的照片</h3>
+              <p style="margin:0;font-size:12.5px;color:var(--ink-sec)">当前筛选组合下暂时空空如也，清空筛选条件即可回到全部 4,812 张作品。</p>
+            </div>
+            <button class="btn-ghost" style="margin-top:16px" onclick="setAFState('lib')">重置筛选条件</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: TRACKCRATE UI REFACTOR CASE STUDY                         -->
+    <!-- ================================================================ -->
+    <section id="pane-tc" class="hidden">
+      <div class="case-head">
+        <div>
+          <div class="eyebrow">UI REFACTOR CASE 03 · MACOS 26+ MENU BAR SWIFTUI</div>
+          <h1>TrackCrate — 菜单栏找歌浮窗重构样板</h1>
+          <p>极简单输入框 + 紫罗兰油画棒强调色 #A442E6 + 底部 3.5px 7 色光谱试听进度条，并在 Agent 检索与空曲库态融入手绘星轨（19）与波形插画（22）。</p>
+        </div>
+        <div class="state-pills">
+          <button id="tc-s-live" class="active" onclick="setTCState('live')">搜歌与试听态</button>
+          <button id="tc-s-agent" onclick="setTCState('agent')">Agent 检索 &amp; 时间点引导</button>
+        </div>
+      </div>
+
+      <div class="tc-desktop">
+        <div class="macos-menubar">
+          <div style="display:flex;gap:14px;font-weight:600"><span></span><span>Finder</span><span style="font-weight:400;color:var(--ink-sec)">File</span><span style="font-weight:400;color:var(--ink-sec)">Edit</span></div>
+          <div style="display:flex;gap:12px;align-items:center">
+            <span style="padding:2px 8px;border-radius:6px;background:rgba(164,66,230,0.28);color:#fff;font-family:var(--font-mono);font-size:11px">ılılı TrackCrate</span>
+            <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--ink-sec)">16:28</span>
+          </div>
+        </div>
+
+        <div id="tc-live" class="tc-popover-wrap">
+          <div class="tc-popover">
+            <div style="padding:14px 16px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
+              <div style="display:flex;align-items:center;gap:8px">
+                <img data-icon="tc" alt="" style="width:20px;height:20px" />
+                <span style="font-size:13px;font-weight:600;color:var(--ink-strong)">我的配乐曲库</span>
+                <span style="font-family:var(--font-mono);font-size:10.5px;color:var(--ink-muted)">.tccatalog</span>
+              </div>
+              <span class="kbd">⌘L 曲库</span>
+            </div>
+
+            <div style="padding:14px 16px">
+              <div style="display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:11px;background:var(--bg-base);border:1px solid rgba(164,66,230,0.45)">
+                <span style="flex:1;font-size:13px;color:var(--ink-primary)">适合雪山航拍的空灵女声 · 03:42</span>
+                <button class="btn-chalk" style="padding:5px 10px;font-size:11.5px;background:var(--violet);color:#fff" onclick="setTCState('agent')">搜索 ⌘↵</button>
+              </div>
+              <div style="display:flex;gap:6px;margin-top:9px;font-size:11px">
+                <span class="facet-pill">YouTube ✓</span>
+                <span class="facet-pill">B 站 ✓</span>
+                <span class="facet-pill">抖音 ✓</span>
+                <span class="facet-pill" style="margin-left:auto;color:var(--ink-sec)">⌘J 更多条件</span>
+              </div>
+            </div>
+
+            <div style="padding:0 12px 12px;display:flex;flex-direction:column;gap:6px">
+              <div class="tc-row playing">
+                <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                  <span style="width:30px;height:30px;border-radius:8px;background:rgba(164,66,230,0.26);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px">❚❚</span>
+                  <div style="min-width:0">
+                    <div style="font-size:13px;font-weight:600;color:#fff">Aurora Drift (Original)</div>
+                    <div style="font-size:11.5px;color:var(--ink-sec)">Nordic Tape · <span style="font-family:var(--font-mono)">03:24 · YouTube</span></div>
+                  </div>
+                </div>
+                <button class="btn-chalk" style="padding:5px 10px;font-size:11.5px" onclick="showToast('已下载并写入 track.json，同步至 AfterFrame')">下载</button>
+              </div>
+
+              <div class="tc-row">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span style="width:30px;height:30px;border-radius:8px;background:rgba(245,238,216,0.07);color:var(--ink-primary);display:flex;align-items:center;justify-content:center;font-size:11px">▶</span>
+                  <div>
+                    <div style="font-size:13px;color:var(--ink-primary)">冬日松林与雾 (Live)</div>
+                    <div style="font-size:11.5px;color:var(--ink-sec)">野原声景 · <span style="font-family:var(--font-mono)">04:11 · BV1xK4</span></div>
+                  </div>
+                </div>
+                <button class="btn-ghost" style="padding:5px 10px;font-size:11.5px">＋ 记下</button>
+              </div>
+
+              <div class="tc-row">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span style="width:30px;height:30px;border-radius:8px;background:rgba(245,238,216,0.07);color:var(--ink-primary);display:flex;align-items:center;justify-content:center;font-size:11px">▶</span>
+                  <div>
+                    <div style="font-size:13px;color:var(--ink-primary)">Midnight Over Reykjavík</div>
+                    <div style="font-size:11.5px;color:var(--ink-sec)">Sól Sessions · <span style="font-family:var(--font-mono)">02:58 · 03:42</span></div>
+                  </div>
+                </div>
+                <button class="btn-ghost" style="padding:5px 10px;font-size:11.5px">下载</button>
+              </div>
+            </div>
+
+            <!-- Live Spectrum Scrubber Footer -->
+            <div style="padding:12px 16px;background:var(--bg-base);border-top:1px solid var(--line)">
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10.5px;color:var(--ink-sec);margin-bottom:6px">
+                <span>试听中 · Aurora Drift</span><span>01:28 / 03:24</span>
+              </div>
+              <div class="prog-track"><div class="prog-fill" style="width:43%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="tc-agent" class="hidden tc-popover-wrap">
+          <div class="tc-popover" style="padding:26px;text-align:center">
+            <img data-art="19" alt="Agent Searching" class="melt" style="width:154px;height:154px;margin:0 auto 10px" />
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--violet);letter-spacing:0.12em">AGENT SEARCHING · 03:42</div>
+            <h3 style="margin:6px 0;font-size:17px;color:var(--ink-strong)">正在核对时间点 03:42 的原曲版本…</h3>
+            <p style="margin:0 0 16px;font-size:12.5px;color:var(--ink-sec)">已读取视频简介与章节线索，正在交叉验证 YouTube / B 站公开音轨。</p>
+            <div class="prog-track" style="margin-bottom:14px"><div class="prog-fill" style="width:55%"></div></div>
+            <button class="btn-ghost" onclick="setTCState('live')">返回搜索结果</button>
+          </div>
+
+          <div class="tc-popover" style="padding:26px;text-align:center">
+            <img data-art="22" alt="Waveform Audition" class="melt" style="width:154px;height:154px;margin:0 auto 10px" />
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--ink-sec);letter-spacing:0.12em">EMPTY CRATE · READY TO LISTEN</div>
+            <h3 style="margin:6px 0;font-size:17px;color:var(--ink-strong)">贴一个链接或写一句氛围描述</h3>
+            <p style="margin:0 0 16px;font-size:12.5px;color:var(--ink-sec)">不用下载就能先在浮窗里试听；按 <span class="kbd">⌘D</span> 可以只记下出处和时间点。</p>
+            <button class="btn-chalk" onclick="setTCState('live')">体验搜歌试听</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 4: DESIGN SPEC, LIVE COMPONENT KIT & COPYABLE TOKENS         -->
+    <!-- ================================================================ -->
+    <section id="pane-kit" class="hidden">
+      <div class="case-head">
+        <div>
+          <div class="eyebrow">DESIGN SYSTEM · 85 / 12 / 3 VISUAL GRAMMAR</div>
+          <h1>视觉重构规范与可复用组件原子库</h1>
+          <p>所有色值、按钮、空态、关于窗口与代码级 Token 均可直接复制接入 AfterFrame（CSS/Tailwind）与 Light Diffusion / TrackCrate（SwiftUI）。</p>
+        </div>
+      </div>
+
+      <div class="kit-grid">
+        <!-- 85 / 12 / 3 Color Ratio Card -->
+        <div class="kit-card">
+          <h3><span>01 · 85 / 12 / 3 暗房色彩比例</span><span class="kbd">点击色值复制</span></h3>
+          <div class="ratio-bar">
+            <div style="width:85%;background:#17181d" title="85% Obsidian Neutral"></div>
+            <div style="width:12%;background:#f5eed8" title="12% Warm Chalk Cream"></div>
+            <div style="width:3%;background:var(--spectrum)" title="3% Living Oil-Pastel"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px">
+            <button onclick="copyToken('#0D0E11')" style="background:#0d0e11;color:#f5eed8;border:1px solid var(--line-sub);border-radius:10px;padding:10px;text-align:left;cursor:pointer"><div style="font-size:11.5px;font-weight:600">Canvas</div><div style="font-family:var(--font-mono);font-size:10.5px;color:var(--ink-sec)">#0D0E11</div></button>
+            <button onclick="copyToken('#121214')" style="background:#121214;color:#f5eed8;border:1px solid var(--line-sub);border-radius:10px;padding:10px;text-align:left;cursor:pointer"><div style="font-size:11.5px;font-weight:600">Base</div><div style="font-family:var(--font-mono);font-size:10.5px;color:var(--ink-sec)">#121214</div></button>
+            <button onclick="copyToken('#17181D')" style="background:#17181d;color:#f5eed8;border:1px solid var(--line-sub);border-radius:10px;padding:10px;text-align:left;cursor:pointer"><div style="font-size:11.5px;font-weight:600">Panel</div><div style="font-family:var(--font-mono);font-size:10.5px;color:var(--ink-sec)">#17181D</div></button>
+            <button onclick="copyToken('#F5EED8')" style="background:#f5eed8;color:#121214;border:1px solid transparent;border-radius:10px;padding:10px;text-align:left;cursor:pointer"><div style="font-size:11.5px;font-weight:600">Chalk</div><div style="font-family:var(--font-mono);font-size:10.5px;opacity:0.75">#F5EED8</div></button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px">
+            <button onclick="copyToken('#EB3D31')" style="height:34px;border-radius:8px;border:0;background:#eb3d31;cursor:pointer" title="#EB3D31"></button>
+            <button onclick="copyToken('#F57E25')" style="height:34px;border-radius:8px;border:0;background:#f57e25;cursor:pointer" title="#F57E25 AfterFrame"></button>
+            <button onclick="copyToken('#F6CA2D')" style="height:34px;border-radius:8px;border:0;background:#f6ca2d;cursor:pointer" title="#F6CA2D Stars"></button>
+            <button onclick="copyToken('#2BB85B')" style="height:34px;border-radius:8px;border:0;background:#2bb85b;cursor:pointer" title="#2BB85B Pick"></button>
+            <button onclick="copyToken('#22B6E6')" style="height:34px;border-radius:8px;border:0;background:#22b6e6;cursor:pointer" title="#22B6E6 Light Diffusion"></button>
+            <button onclick="copyToken('#346BE8')" style="height:34px;border-radius:8px;border:0;background:#346be8;cursor:pointer" title="#346BE8"></button>
+            <button onclick="copyToken('#A442E6')" style="height:34px;border-radius:8px;border:0;background:#a442e6;cursor:pointer" title="#A442E6 TrackCrate"></button>
+          </div>
+        </div>
+
+        <!-- Live Buttons & Micro-components -->
+        <div class="kit-card">
+          <h3><span>02 · 核心控件与微交互样板</span><span class="kbd">可悬停体验</span></h3>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+            <button class="btn-chalk" onclick="showToast('暖白粉笔主按钮 — 用于主要推进动作')">暖白主操作</button>
+            <button class="btn-ghost" onclick="showToast('发丝描边次按钮 — 用于常规辅助动作')">次级描边</button>
+            <button class="btn-prism" onclick="showToast('Prism 魔法按钮 — 悬停浮现柔和油画棒光晕')">✦ Prism AI 动作</button>
+            <button class="btn-ghost" style="color:var(--red);border-color:rgba(235,61,49,0.35)">删除版本</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px">
+            <span class="kbd">⌘O 导入</span>
+            <span class="kbd">⌥⌘O 图库</span>
+            <span class="kbd">\ 前后对比</span>
+            <span class="kbd">⌘↵ 搜索</span>
+            <span class="facet-pill" style="color:var(--orange)">AfterFrame</span>
+            <span class="facet-pill" style="color:var(--cyan)">Light Diffusion</span>
+            <span class="facet-pill" style="color:var(--violet)">TrackCrate</span>
+          </div>
+          <div style="font-size:12px;color:var(--ink-sec);margin-bottom:6px">光谱进度条（仅用于播放 / AI 处理 / 批量导出）</div>
+          <div class="prog-track"><div class="prog-fill" style="width:72%"></div></div>
+        </div>
+
+        <!-- About Dialog Sample (Using Abstract Art #23 & #24) -->
+        <div class="kit-card" style="background:var(--bg-base);overflow:hidden;padding:0">
+          <div style="position:relative;height:130px;overflow:hidden;border-bottom:1px solid var(--line)">
+            <img data-art="23" alt="Abstract Divider" style="width:100%;height:100%;object-fit:cover" />
+          </div>
+          <div style="padding:18px 22px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px">
+            <div style="display:flex;align-items:center;gap:14px">
+              <img data-icon="ld" alt="" style="width:52px;height:52px" />
+              <div>
+                <div style="font-size:16px;font-weight:700;color:#fff">Light Diffusion</div>
+                <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--ink-sec)">Version 0.6.0 (13) · Local-First macOS</div>
+              </div>
+            </div>
+            <img data-art="24" alt="Abstract Seal" class="melt" style="width:68px;height:68px" />
+          </div>
+          <div style="padding:0 22px 18px;font-size:12px;color:var(--ink-muted)">03 · About 关于窗口 / 设置页顶部装饰案例（采用抽象图 23 + 抽象三几何徽章 24）</div>
+        </div>
+
+        <!-- Copyable SwiftUI / CSS Tokens -->
+        <div class="kit-card">
+          <h3>
+            <span>04 · 直接接入代码的 Token 片段</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn-ghost" style="padding:4px 9px;font-size:11px" onclick="copyCode('swift')">复制 SwiftUI</button>
+              <button class="btn-ghost" style="padding:4px 9px;font-size:11px" onclick="copyCode('css')">复制 CSS</button>
+            </div>
+          </h3>
+          <pre id="code-swift" class="code-box">enum CPColor {
+  static let bgCanvas     = Color(hex: "#0D0E11")
+  static let bgBase       = Color(hex: "#121214") // 24 张插画无缝底色
+  static let bgPanel      = Color(hex: "#17181D")
+  static let chalkPrimary = Color(hex: "#F5EED8") // 暖白粉笔主字
+  static let afterFrame   = Color(hex: "#F57E25")
+  static let lightDiff    = Color(hex: "#22B6E6")
+  static let trackCrate   = Color(hex: "#A442E6")
+}</pre>
+          <pre id="code-css" class="hidden code-box">:root {
+  --cp-bg-canvas: #0d0e11;
+  --cp-bg-base: #121214;
+  --cp-bg-panel: #17181d;
+  --cp-ink-primary: #f5eed8;
+  --cp-accent-afterframe: #f57e25;
+  --cp-accent-lightdiffusion: #22b6e6;
+  --cp-accent-trackcrate: #a442e6;
+}</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+
+  <script>
+    const ICONS = { af: "../icons/AfterFrame/AfterFrame_512.png", ld: "../icons/LightDiffusion/LightDiffusion_512.png", tc: "../icons/TrackCrate/TrackCrate_512.png" };
+    const ARTS = {
+      "10": "../illustrations/10_spot_people_and_pets.jpg",
+      "11": "../illustrations/11_spot_split_carousel.jpg",
+      "13": "../illustrations/13_spot_empty_404.jpg",
+      "18": "../illustrations/18_ui_import_dropzone.jpg",
+      "19": "../illustrations/19_ui_ai_thinking_spark.jpg",
+      "20": "../illustrations/20_ui_export_complete.jpg",
+      "22": "../illustrations/22_ui_audio_waveform_spot.jpg",
+      "23": "../illustrations/23_abstract_chalk_ribbon_divider.jpg",
+      "24": "../illustrations/24_abstract_pastel_constellation.jpg",
+    };
+
+    document.querySelectorAll('img[data-icon]').forEach(el => el.src = ICONS[el.dataset.icon]);
+    document.querySelectorAll('img[data-art]').forEach(el => el.src = ARTS[el.dataset.art]);
+
+    function switchTab(t) {
+      ['ld', 'af', 'tc', 'kit'].forEach(k => {
+        document.getElementById('pane-' + k).classList.toggle('hidden', k !== t);
+        document.getElementById('t-' + k).classList.toggle('active', k === t);
+      });
+    }
+
+    function setLDState(s) {
+      ['work', 'empty', 'ai'].forEach(k => {
+        document.getElementById('ld-' + k).classList.toggle('hidden', k !== s);
+        document.getElementById('ld-s-' + k).classList.toggle('active', k === s);
+      });
+    }
+
+    function setAFState(s) {
+      ['lib', 'empty'].forEach(k => {
+        document.getElementById('af-' + k).classList.toggle('hidden', k !== s);
+        document.getElementById('af-s-' + k).classList.toggle('active', k === s);
+      });
+    }
+
+    function setTCState(s) {
+      ['live', 'agent'].forEach(k => {
+        document.getElementById('tc-' + k).classList.toggle('hidden', k !== s);
+        document.getElementById('tc-s-' + k).classList.toggle('active', k === s);
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.classList.remove('show'), 2100);
+    }
+
+    function copyToken(hex) {
+      navigator.clipboard?.writeText(hex);
+      showToast('已复制色值 ' + hex);
+    }
+
+    function copyCode(kind) {
+      document.getElementById('code-swift').classList.toggle('hidden', kind !== 'swift');
+      document.getElementById('code-css').classList.toggle('hidden', kind !== 'css');
+      const txt = document.getElementById('code-' + kind).textContent;
+      navigator.clipboard?.writeText(txt);
+      showToast('已复制 ' + (kind === 'swift' ? 'SwiftUI' : 'CSS') + ' Token 片段');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chalk &amp; Prism — Brand &amp; Social Assets Gallery</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #121214;
+      color: #f5eed8;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 36px 24px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      border-bottom: 1px solid rgba(245, 238, 216, 0.12);
+    }
+    a.back {
+      font-family: "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      color: #a6a296;
+      text-decoration: none;
+    }
+    a.back:hover { color: #ffffff; }
+    h1 { margin: 6px 0 0; font-size: 28px; color: #fff; }
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 22px;
+    }
+    .card {
+      background: #17181d;
+      border: 1px solid rgba(245, 238, 216, 0.10);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .img-wrap {
+      background: #0d0e11;
+      aspect-ratio: 16 / 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-in;
+    }
+    .img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .meta {
+      padding: 14px 18px 16px;
+      border-top: 1px solid rgba(245, 238, 216, 0.08);
+    }
+    .title { font-weight: 600; font-size: 14.5px; color: #fff; }
+    .spec {
+      margin-top: 4px;
+      font-family: "SF Mono", Menlo, monospace;
+      font-size: 11.5px;
+      color: #9a968b;
+    }
+    #lb {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 12, 0.92);
+      backdrop-filter: blur(14px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      z-index: 100;
+    }
+    #lb.open { display: flex; }
+    #lb img {
+      max-width: 92vw;
+      max-height: 86vh;
+      border-radius: 14px;
+      border: 1px solid rgba(245, 238, 216, 0.18);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <a class="back" href="../../../index.html">← 返回 visual-playground</a>
+      <h1>GitHub 头图、社媒宣传图与 VI 总板（9 张）</h1>
+    </div>
+  </header>
+  <main id="grid"></main>
+  <div id="lb" onclick="this.classList.remove('open')"><img id="lb-img" src="" alt="" /></div>
+  <script>
+    const ASSETS = [
+      { title: "VI 视觉规范一页总板", file: "vi-brand-board.png", spec: "1600 × 1040 · Brand Reference Sheet" },
+      { title: "GitHub 个人主页 Banner（深色黑板）", file: "github-profile-banner-dark.png", spec: "1500 × 500 · Profile README Dark" },
+      { title: "GitHub 个人主页 Banner（浅色纸面）", file: "github-profile-banner-light.png", spec: "1500 × 500 · Profile README Light" },
+      { title: "Light Diffusion 仓库封面 (OG)", file: "github-repo-light-diffusion.png", spec: "1280 × 640 · GitHub Social Preview" },
+      { title: "AfterFrame 仓库封面 (OG)", file: "github-repo-afterframe.png", spec: "1280 × 640 · GitHub Social Preview" },
+      { title: "TrackCrate 仓库封面 (OG)", file: "github-repo-trackcrate.png", spec: "1280 × 640 · GitHub Social Preview" },
+      { title: "社媒发布横图（X / B站 / Product Hunt）", file: "social-launch-16x9.png", spec: "1600 × 900 · 16:9 Launch Cover" },
+      { title: "小红书 / 竖版宣传海报（3:4）", file: "social-xhs-trilogy-3x4.png", spec: "1200 × 1600 · Portrait Editorial" },
+      { title: "方图社媒宣传卡（Instagram / 朋友圈）", file: "social-square-1x1.png", spec: "1080 × 1080 · 1:1 Square Promo" },
+    ];
+    document.getElementById('grid').innerHTML = ASSETS.map(a => `
+      <article class="card">
+        <div class="img-wrap" onclick="openLB('${a.file}')">
+          <img src="../brand-assets/${a.file}" alt="${a.title}" loading="lazy" />
+        </div>
+        <div class="meta">
+          <div class="title">${a.title}</div>
+          <div class="spec">${a.spec} · ${a.file}</div>
+        </div>
+      </article>
+    `).join('');
+    function openLB(f) {
+      document.getElementById('lb-img').src = '../brand-assets/' + f;
+      document.getElementById('lb').classList.add('open');
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('lb').classList.remove('open'); });
+  </script>
+</body>
+</html>

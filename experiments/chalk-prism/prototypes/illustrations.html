@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chalk &amp; Pastel — 24-Piece Conceptual Illustration Library</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #121214;
+      color: #f5eed8;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 40px 24px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid rgba(245, 238, 216, 0.12);
+    }
+    .eyebrow {
+      font-family: "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      color: #a6a296;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 6px 0 0;
+      font-size: 30px;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filters button {
+      background: #1b1c22;
+      color: #a6a296;
+      border: 1px solid rgba(245, 238, 216, 0.14);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 160ms ease;
+    }
+    .filters button.active {
+      background: #f5eed8;
+      color: #121214;
+      border-color: #f5eed8;
+      font-weight: 600;
+    }
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: #17181d;
+      border: 1px solid rgba(245, 238, 216, 0.10);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 200ms ease, border-color 200ms ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(245, 238, 216, 0.28);
+    }
+    .art-wrap {
+      background: #121214;
+      cursor: zoom-in;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 16 / 11;
+      overflow: hidden;
+    }
+    .art-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .meta {
+      padding: 14px 16px 16px;
+      border-top: 1px solid rgba(245, 238, 216, 0.08);
+    }
+    .meta-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .title {
+      font-weight: 600;
+      font-size: 14.5px;
+      color: #ffffff;
+    }
+    .badge {
+      font-family: "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(245, 238, 216, 0.09);
+      color: #f5eed8;
+      white-space: nowrap;
+    }
+    .desc {
+      margin: 6px 0 0;
+      font-size: 12.5px;
+      color: #a6a296;
+      line-height: 1.5;
+    }
+    .fname {
+      margin-top: 8px;
+      font-family: "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      color: #77746b;
+    }
+    #lb {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 12, 0.92);
+      backdrop-filter: blur(14px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      z-index: 100;
+    }
+    #lb.open { display: flex; }
+    #lb img {
+      max-width: 92vw;
+      max-height: 86vh;
+      border-radius: 16px;
+      border: 1px solid rgba(245, 238, 216, 0.16);
+      box-shadow: 0 24px 70px rgba(0,0,0,0.65);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <a href="../../../index.html" style="font-family:SF Mono,Menlo,monospace;font-size:12px;color:#a6a296;text-decoration:none;display:inline-block;margin-bottom:6px">← 返回 visual-playground</a><div class="eyebrow">HAND-DRAWN CHALKBOARD &amp; OIL-PASTEL · 24 PURE CONCEPT ARTWORKS</div>
+      <h1>三件套统一画风概念插画总库（24 张无字原图）</h1>
+    </div>
+    <div class="filters">
+      <button class="active" onclick="filter('all', this)">全部 (24)</button>
+      <button onclick="filter('ui', this)">App UI 状态 (9)</button>
+      <button onclick="filter('wide', this)">16:9 宽幅 (7)</button>
+      <button onclick="filter('spot', this)">1:1 概念小图 (14)</button>
+      <button onclick="filter('poster', this)">3:4 竖版底图 (3)</button>
+      <button onclick="filter('abstract', this)">纯抽象 (4)</button>
+    </div>
+  </header>
+
+  <main id="grid"></main>
+
+  <div id="lb" onclick="this.classList.remove('open')">
+    <img id="lb-img" src="" alt="" />
+  </div>
+
+  <script>
+    const ITEMS = [
+      { file: "01_hero_trilogy_wide.jpg", tags: ["wide"], ratio: "16:9", title: "01 · 一束光穿过三件套", desc: "白粉笔光穿入拍立得、经棱镜折射流入唱片声波。适合总官网 Hero、GitHub 个人主页头图。" },
+      { file: "02_light_diffusion_scene.jpg", tags: ["wide"], ratio: "16:9", title: "02 · 圈选雪山与彩光（Light Diffusion）", desc: "粉笔雪山 + 虚线圈选套索 + 极光彩带。适合 Light Diffusion 官网与仓库头图。" },
+      { file: "03_afterframe_scene.jpg", tags: ["wide"], ratio: "16:9", title: "03 · 飘散胶片与主画框（AfterFrame）", desc: "飘浮胶片与拍立得简笔画汇入彩光主框。适合 AfterFrame 官网与仓库头图。" },
+      { file: "04_trackcrate_scene.jpg", tags: ["wide"], ratio: "16:9", title: "04 · 唱片箱与流动声波（TrackCrate）", desc: "木质粉笔唱片箱升起黑胶迸发彩虹声波与音符。适合 TrackCrate 官网与仓库头图。" },
+      { file: "05_spot_speak_to_color.jpg", tags: ["spot", "ui"], ratio: "1:1", title: "05 · 对话化作色彩", desc: "粉笔气泡触发星芒化作彩虹笔触。适合新对话空态、自然语言修图特性卡片。" },
+      { file: "06_spot_local_first_home.jpg", tags: ["spot"], ratio: "1:1", title: "06 · 原片留在家里（Local-First）", desc: "空云朵飘在远处，彩虹烟囱与暖光全在本地小屋。适合隐私/本地优先卖点与设置卡片。" },
+      { file: "07_spot_version_branches.jpg", tags: ["spot", "ui"], ratio: "1:1", title: "07 · 无损版本分支树", desc: "原片小框经星芒分叉出保留旧枝与彩色新枝。适合版本历史空态与功能介绍。" },
+      { file: "08_poster_vertical_studio.jpg", tags: ["poster"], ratio: "3:4", title: "08 · 星空创作星座（竖版海报）", desc: "上方留白星空可直接压标题，下方串联三件套元素。适合小红书封面与移动端 Hero。" },
+      { file: "09_spot_lens_optics.jpg", tags: ["spot"], ratio: "1:1", title: "09 · 镜头剖面与光学折射", desc: "复古镜头剖面汇聚白光经星芒折射出光谱。适合 RAW 显影、EXIF 统计与镜头校正。" },
+      { file: "10_spot_people_and_pets.jpg", tags: ["spot", "ui"], ratio: "1:1", title: "10 · 人物与宠物聚类", desc: "人像、猫咪、小狗落在交叠粉笔圆环中。适合 AfterFrame 人物与宠物识别开启引导。" },
+      { file: "11_spot_split_carousel.jpg", tags: ["spot", "ui"], ratio: "1:1", title: "11 · 无缝切图 Split", desc: "三联竖框 + 虚线小剪刀无缝切分彩虹雪山。适合 Split 切图功能区与社媒宣传。" },
+      { file: "12_spot_mcp_agent_link.jpg", tags: ["spot", "ui"], ratio: "1:1", title: "12 · MCP / Agent 联机桥接", desc: "星标 Agent 插头接入画框/棱镜/音符工具插座。适合 AI 与工具设置页、MCP 文档。" },
+      { file: "13_spot_empty_404.jpg", tags: ["spot", "ui"], ratio: "1:1", title: "13 · 空状态 / 404 趣味开箱", desc: "敞开空档案箱飞出小飞蛾与空拍立得。适合空图库、空搜索结果与 404 页面。" },
+      { file: "14_poster_vertical_darkroom_bloom.jpg", tags: ["poster"], ratio: "3:4", title: "14 · 月光棱镜与彩虹入海（竖版底图）", desc: "上方极简星空与新月，彩虹瀑布落入海面与漂浮拍立得。适合小红书与专题封面。" },
+      { file: "15_abstract_refraction_wide.jpg", tags: ["wide", "abstract"], ratio: "16:9", title: "15 · 抽象光声谐波折射（宽幅）", desc: "纯抽象手绘声波与光圈弧线汇入星芒展开 7 色油画棒。适合官网通用底图、X 头图。" },
+      { file: "16_abstract_vertical_prism_drift.jpg", tags: ["poster", "abstract"], ratio: "3:4", title: "16 · 抽象星轨与彩云（竖版底图）", desc: "上方大面积沉静黑板留白，下方 S 形粉笔轨道化作彩带。适合极简小红书与壁纸。" },
+      { file: "17_ui_onboarding_welcome.jpg", tags: ["wide", "ui"], ratio: "16:9", title: "17 · 首次启动工作台欢迎图", desc: "敞开的素描本与相机、黑胶并列，中心升起星芒彩虹。适合 App Onboarding 欢迎页。" },
+      { file: "18_ui_import_dropzone.jpg", tags: ["spot", "ui"], ratio: "1:1", title: "18 · 拖入导入空画布", desc: "虚线粉笔拖放框 + 下落照片文件夹 + 右下彩光火花。适合空画布导入拖放区。" },
+      { file: "19_ui_ai_thinking_spark.jpg", tags: ["spot", "ui"], ratio: "1:1", title: "19 · AI 思考 / 重绘旋转星轨", desc: "旋转粉笔椭圆星轨环绕中心星芒与彩色彗星。适合 AI 重绘、Agent 找歌与后台加载。" },
+      { file: "20_ui_export_complete.jpg", tags: ["spot", "ui"], ratio: "1:1", title: "20 · 导出完成 / 归档成功", desc: "敞开的粉笔信封弹出成品拍立得、对勾徽章与彩色纸屑。适合导出成功弹窗与提示。" },
+      { file: "21_ui_batch_grid.jpg", tags: ["spot", "ui"], ratio: "1:1", title: "21 · 批量同步修图网格", desc: "2×2 四连拍立得被一道 S 形彩虹流光同时点亮。适合批量修图与多图联调引导。" },
+      { file: "22_ui_audio_waveform_spot.jpg", tags: ["spot", "ui"], ratio: "1:1", title: "22 · 音频时间点波形试听", desc: "左白粉笔波形经中央星芒播放针转为右侧 7 色音浪。适合 TrackCrate 试听空态引导。" },
+      { file: "23_abstract_chalk_ribbon_divider.jpg", tags: ["wide", "abstract"], ratio: "16:9", title: "23 · 极简粉笔光谱丝带（宽幅）", desc: "80% 沉静留白黑板 + 单条粉笔细丝与渐隐彩带。适合 About 窗口、启动页与板块分割。" },
+      { file: "24_abstract_pastel_constellation.jpg", tags: ["spot", "abstract"], ratio: "1:1", title: "24 · 抽象三几何品牌徽章", desc: "方框、三角、圆弧三几何交汇于星芒与油画棒彩带，抽象统一三款应用。适合设置/关于页。" },
+    ];
+
+    function render(cat) {
+      const list = cat === 'all' ? ITEMS : ITEMS.filter(x => x.tags.includes(cat));
+      document.getElementById('grid').innerHTML = list.map(it => `
+        <article class="card">
+          <div class="art-wrap" onclick="openLB('${it.file}')">
+            <img src="../illustrations/${it.file}" alt="${it.title}" loading="lazy" />
+          </div>
+          <div class="meta">
+            <div class="meta-top">
+              <span class="title">${it.title}</span>
+              <span class="badge">${it.ratio}</span>
+            </div>
+            <p class="desc">${it.desc}</p>
+            <div class="fname">${it.file}</div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function filter(cat, btn) {
+      document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render(cat);
+    }
+
+    function openLB(file) {
+      document.getElementById('lb-img').src = '../illustrations/' + file;
+      document.getElementById('lb').classList.add('open');
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') document.getElementById('lb').classList.remove('open');
+    });
+
+    render('all');
+  </script>
+</body>
+</html>

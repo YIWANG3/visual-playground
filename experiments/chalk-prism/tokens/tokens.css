@@ -1,0 +1,162 @@
+/* ==========================================================================
+   Chalk & Prism UI System — Production CSS Design Tokens (v1.0)
+   Target: AfterFrame (Electron + React/Tailwind) & Web Properties
+   Rule: 85% Obsidian Neutral · 12% Warm Chalk · 3% Living Oil-Pastel
+   ========================================================================== */
+
+:root {
+  /* 85% Quiet Obsidian Darkroom Surfaces */
+  --cp-bg-canvas: #0d0e11;      /* Photo/Canvas backdrop (deepest) */
+  --cp-bg-base: #121214;        /* Matches all 24 chalkboard illustrations seamlessly */
+  --cp-bg-panel: #17181d;       /* Sidebars, inspectors, panels */
+  --cp-bg-elevated: #1f2128;    /* Inputs, cards, buttons, popovers */
+  --cp-bg-hover: #282b34;       /* Hover & active chrome */
+
+  /* 12% Warm Chalk Typography & Hairlines */
+  --cp-ink-strong: #ffffff;
+  --cp-ink-primary: #f5eed8;    /* Signature warm chalk cream */
+  --cp-ink-secondary: #a4a095;
+  --cp-ink-muted: #6d6a62;
+
+  --cp-border-hairline: rgba(245, 238, 216, 0.09);
+  --cp-border-subtle: rgba(245, 238, 216, 0.14);
+  --cp-border-focus: rgba(245, 238, 216, 0.30);
+
+  /* 3% Living 7-Band Oil-Pastel Spectrum */
+  --cp-red: #eb3d31;
+  --cp-orange: #f57e25;
+  --cp-yellow: #f6ca2d;
+  --cp-green: #2bb85b;
+  --cp-cyan: #22b6e6;
+  --cp-blue: #346be8;
+  --cp-violet: #a442e6;
+
+  /* Per-App Semantic Primary Accents */
+  --cp-accent-afterframe: var(--cp-orange);
+  --cp-accent-lightdiffusion: var(--cp-cyan);
+  --cp-accent-trackcrate: var(--cp-violet);
+
+  /* Semantic Status */
+  --cp-status-pick: var(--cp-green);
+  --cp-status-star: var(--cp-yellow);
+  --cp-status-reject: var(--cp-red);
+
+  /* Spectrum Gradient (Reserved for AI/Progress/Celebration Moments) */
+  --cp-spectrum: linear-gradient(
+    90deg,
+    var(--cp-red) 0%,
+    var(--cp-orange) 17%,
+    var(--cp-yellow) 34%,
+    var(--cp-green) 52%,
+    var(--cp-cyan) 68%,
+    var(--cp-blue) 84%,
+    var(--cp-violet) 100%
+  );
+
+  /* Typography */
+  --cp-font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --cp-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+  --cp-font-mono: "SF Mono", Menlo, Monaco, ui-monospace, monospace;
+  --cp-font-chalk: "Bradley Hand", "Chalkboard SE", cursive;
+
+  /* Radii */
+  --cp-radius-xs: 6px;
+  --cp-radius-sm: 8px;
+  --cp-radius-md: 12px;
+  --cp-radius-lg: 18px;
+  --cp-radius-xl: 24px;
+}
+
+/* Light Archival Paper Mode (Optional Light Theme / Website) */
+[data-theme="paper"] {
+  --cp-bg-canvas: #e9e4da;
+  --cp-bg-base: #f6f3ec;
+  --cp-bg-panel: #efeae1;
+  --cp-bg-elevated: #ffffff;
+  --cp-bg-hover: #e6e0d4;
+  --cp-ink-strong: #111215;
+  --cp-ink-primary: #1a1b20;
+  --cp-ink-secondary: #5e6069;
+  --cp-ink-muted: #8a8880;
+  --cp-border-hairline: rgba(20, 21, 25, 0.08);
+  --cp-border-subtle: rgba(20, 21, 25, 0.14);
+  --cp-border-focus: rgba(20, 21, 25, 0.28);
+}
+
+/* ==========================================================================
+   Reusable Signature UI Utility Primitives
+   ========================================================================== */
+
+/* Seamless feather mask so any of the 24 #121214 artworks melt into the UI */
+.cp-illustration-melt {
+  display: block;
+  -webkit-mask-image: radial-gradient(ellipse 90% 88% at 50% 50%, #000 72%, transparent 100%);
+  mask-image: radial-gradient(ellipse 90% 88% at 50% 50%, #000 72%, transparent 100%);
+}
+
+/* Chalk Primary Button */
+.cp-btn-chalk {
+  background: var(--cp-ink-primary);
+  color: #121214;
+  border: 1px solid transparent;
+  border-radius: var(--cp-radius-sm);
+  font-weight: 600;
+  transition: transform 140ms ease, opacity 140ms ease;
+}
+.cp-btn-chalk:hover { opacity: 0.92; }
+.cp-btn-chalk:active { transform: scale(0.98); }
+
+/* Restrained Prism AI Action Button (spectrum hairline appears on hover/active) */
+.cp-btn-prism {
+  position: relative;
+  background: var(--cp-bg-elevated);
+  color: var(--cp-ink-primary);
+  border-radius: var(--cp-radius-sm);
+  border: 1px solid var(--cp-border-subtle);
+  transition: border-color 180ms ease, box-shadow 200ms ease;
+}
+.cp-btn-prism:hover,
+.cp-btn-prism[data-active="true"] {
+  border-color: rgba(245, 238, 216, 0.32);
+  box-shadow:
+    0 0 0 1px rgba(34, 182, 230, 0.35),
+    0 6px 20px -6px rgba(164, 66, 230, 0.35),
+    0 4px 16px -6px rgba(245, 126, 37, 0.30);
+}
+
+/* Hand-Drawn Dashed Chalk Dropzone */
+.cp-dropzone {
+  background: var(--cp-bg-base);
+  border: 1.5px dashed rgba(245, 238, 216, 0.22);
+  border-radius: var(--cp-radius-lg);
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+.cp-dropzone[data-dragover="true"] {
+  border-color: var(--cp-ink-primary);
+  background: radial-gradient(circle at 80% 85%, rgba(245, 126, 37, 0.10), transparent 55%), var(--cp-bg-base);
+}
+
+/* Monospace Keyboard Shortcut Chip */
+.cp-kbd {
+  font-family: var(--cp-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: var(--cp-radius-xs);
+  background: rgba(245, 238, 216, 0.06);
+  border: 1px solid var(--cp-border-hairline);
+  color: var(--cp-ink-secondary);
+}
+
+/* Spectrum Progress Track */
+.cp-progress-track {
+  height: 3.5px;
+  border-radius: 999px;
+  background: rgba(245, 238, 216, 0.10);
+  overflow: hidden;
+}
+.cp-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--cp-spectrum);
+}
