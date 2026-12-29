@@ -13,12 +13,13 @@
 ## 实验目录
 
 ### `experiments/chalk-prism/` — 手绘粉笔 × 厚涂油画棒（第一套实验主题）
-- **核心设计指南**：[DESIGN_GUIDE.md](./experiments/chalk-prism/DESIGN_GUIDE.md)（85/12/3 暗房色彩原则、组件规范与 24 张插画落位表）
+- **核心设计指南**：[DESIGN_GUIDE.md](./experiments/chalk-prism/DESIGN_GUIDE.md)（85/12/3 暗房色彩原则、浅色双媒介转译、v1.2 无框极简原则与 24 张插画落位表）
 - **工程级 Design Tokens**：
   - [tokens/tokens.css](./experiments/chalk-prism/tokens/tokens.css)（React / Electron / Web 直接接入）
   - [tokens/ChalkPrismTokens.swift](./experiments/chalk-prism/tokens/ChalkPrismTokens.swift)（SwiftUI / macOS 原生直接接入）
 - **交互原型（本地双击或静态服务直开，纯离线无外部依赖）**：
   - [index.html](./index.html) — 实验场总入口
+  - [prototypes/quiet-ui-review.html](./experiments/chalk-prism/prototypes/quiet-ui-review.html) — **无框极简 UI（v1.2）评审稿**（去框、去边线、靠留白与微弱面差专注呈现内容，含三款 App 重构对照与深浅双版切换）
   - [prototypes/website.html](./experiments/chalk-prism/prototypes/website.html) — 官网杂志画廊样板（整合 16 张概念插画 + 中英切换）
   - [prototypes/light-dark-compare.html](./experiments/chalk-prism/prototypes/light-dark-compare.html) — **浅色背景 & 双媒介对比实验室**（黑板粉笔 ↔ 素描纸炭笔实时拉帘 + 浅色 UI 案例 + AA 色板）
   - [prototypes/ui-refactor.html](./experiments/chalk-prism/prototypes/ui-refactor.html) — 三款 App UI 重构案例（工作态 / 空态 / AI 加载 / 组件库）
