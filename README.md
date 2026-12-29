@@ -18,8 +18,9 @@
   - [tokens/tokens.css](./experiments/chalk-prism/tokens/tokens.css)（React / Electron / Web 直接接入）
   - [tokens/ChalkPrismTokens.swift](./experiments/chalk-prism/tokens/ChalkPrismTokens.swift)（SwiftUI / macOS 原生直接接入）
 - **交互原型（本地双击或静态服务直开，纯离线无外部依赖）**：
-  - [index.html](./index.html) — 实验场总入口
-  - [prototypes/quiet-ui-review.html](./experiments/chalk-prism/prototypes/quiet-ui-review.html) — **无框极简 UI（v1.2）评审稿**（去框、去边线、靠留白与微弱面差专注呈现内容，含三款 App 重构对照与深浅双版切换）
+  - [index.html](./index.html) — 实验场总入口（无框极简画廊索引，支持素描纸 / 黑板即时切换）
+  - [prototypes/vi-monograph.html](./experiments/chalk-prism/prototypes/vi-monograph.html) — **无框极简 VI 画册总览**（零卡片框、零边线、零胶囊，涵盖三款标志、双媒介拉帘、纯平色板、字阶、全套 24×2 插画与延展物料）
+  - [prototypes/quiet-ui-review.html](./experiments/chalk-prism/prototypes/quiet-ui-review.html) — 无框极简 App UI 案例（v1.2）
   - [prototypes/website.html](./experiments/chalk-prism/prototypes/website.html) — 官网杂志画廊样板（整合 16 张概念插画 + 中英切换）
   - [prototypes/light-dark-compare.html](./experiments/chalk-prism/prototypes/light-dark-compare.html) — **浅色背景 & 双媒介对比实验室**（黑板粉笔 ↔ 素描纸炭笔实时拉帘 + 浅色 UI 案例 + AA 色板）
   - [prototypes/ui-refactor.html](./experiments/chalk-prism/prototypes/ui-refactor.html) — 三款 App UI 重构案例（工作态 / 空态 / AI 加载 / 组件库）
