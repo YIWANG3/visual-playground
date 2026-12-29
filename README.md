@@ -16,7 +16,8 @@
 
 ### 01 · `experiments/chalk-prism/` — 手绘粉笔 × 厚涂油画棒 × 棱镜光
 - **VI 画册与互动实验室**：
-  - [prototypes/vi-monograph.html](./experiments/chalk-prism/prototypes/vi-monograph.html) — **VI 画册总览**（涵盖三款标志、双媒介拉帘、纯平色板、字阶、全套 24×2 插画灯箱与延展）
+  - [prototypes/vi-monograph.html](./experiments/chalk-prism/prototypes/vi-monograph.html) — **VI 画册总览**（涵盖三款标志与手写字标、双媒介拉帘、纯平色板、字阶、全套 24×2 插画灯箱与延展）
+  - [prototypes/wordmarks.html](./experiments/chalk-prism/prototypes/wordmarks.html) — **手绘品牌字标 & 组合锁版**（`AfterFrame`、`Light Diffusion`、`TrackCrate` 透明底深/浅 PNG、横纵锁版、照片压字与自适应 README 代码）
   - [prototypes/prism-beam-lab.html](./experiments/chalk-prism/prototypes/prism-beam-lab.html) — **物理互动实验室**：鼠标实时白光折射七色光扇显影 + 2 FPS 绘本笔触微抖 + 油画棒自由涂鸦与黑板擦（支持黑板 / 素描纸 / 蓝晒）
   - [prototypes/app-microinteractions.html](./experiments/chalk-prism/prototypes/app-microinteractions.html) — **三款 App 灵光微交互 & Web Audio 拟物声效**：AfterFrame 红蜡笔圈片、Light Diffusion 粉笔套索 + 七色折射显影扫描、TrackCrate 滑出旋转彩虹黑胶 + 手绘蜡笔波形
   - [prototypes/media-materials.html](./experiments/chalk-prism/prototypes/media-materials.html) — **四重物理材质实验室**：普鲁士蓝暗房蓝晒法（Cyanotype）+ **油画棒自动取色相纸**（支持拖入本地照片自动提取 5 主色并导出 1080×1440 PNG）
@@ -25,7 +26,7 @@
   - 归档参考：[illustrations.html](./experiments/chalk-prism/prototypes/illustrations.html) · [website.html](./experiments/chalk-prism/prototypes/website.html) · [brand-assets.html](./experiments/chalk-prism/prototypes/brand-assets.html) · [light-dark-compare.html](./experiments/chalk-prism/prototypes/light-dark-compare.html)
 - **核心设计指南与工程资产**：
   - [DESIGN_GUIDE.md](./experiments/chalk-prism/DESIGN_GUIDE.md) · [tokens/ChalkPrismTokens.swift](./experiments/chalk-prism/tokens/ChalkPrismTokens.swift) · [tokens/tokens.css](./experiments/chalk-prism/tokens/tokens.css) · [scripts/dark_to_sketchbook.swift](./experiments/chalk-prism/scripts/dark_to_sketchbook.swift)
-  - `icons/`（三套完整 `.icns` / `.iconset` / PNG）、`illustrations/`（24 张黑板）、`illustrations-light/`（24 张素描纸）、`brand-assets/`（9 张 GitHub 与社媒成品）
+  - `icons/`（三套完整 `.icns` / `.iconset` / PNG）、`wordmarks/`（三款定制手绘字标透明底深/浅 + 黑板/素描纸 PNG）、`sample-photos/`（8 张胶片摄影样片 + RAW / Monochrom 版）、`illustrations/`（24 张黑板）、`illustrations-light/`（24 张素描纸）、`brand-assets/`（9 张 GitHub 与社媒成品）
 
 ### 02 · `experiments/02-riso-overprint/` — Riso 孔版三色叠印风
 - [experiments/02-riso-overprint/index.html](./experiments/02-riso-overprint/index.html) — 仅用荧光粉、群青蓝、向日葵黄三套油墨 `multiply` 叠印混色，内置实时「套印错位」滑杆与单色滚筒开关。

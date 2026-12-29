@@ -246,6 +246,13 @@
     .mark-item:hover img {
       transform: translateY(-4px);
     }
+    .mark-item img.wm-hand {
+      margin-top: 22px;
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+    }
+    .mark-item:hover img.wm-hand { transform: none; }
     .mark-name {
       margin-top: 26px;
       display: inline-flex;
@@ -755,21 +762,21 @@
       <div class="marks-row">
         <div class="mark-item">
           <img src="../icons/AfterFrame/AfterFrame_512.png" alt="AfterFrame" />
-          <div class="mark-name">AfterFrame <span class="dot" style="background:var(--orange)"></span></div>
+          <img class="wm-hand" data-wm="AfterFrame" src="../wordmarks/AfterFrame/wordmark-light.png" alt="AfterFrame wordmark" />
           <p class="mark-role">单框拍立得彩边与暖白闪光——管理、聚类与切图。</p>
           <div class="mark-meta">5A · 暖橘代表色</div>
         </div>
 
         <div class="mark-item">
           <img src="../icons/LightDiffusion/LightDiffusion_512.png" alt="Light Diffusion" />
-          <div class="mark-name">Light Diffusion <span class="dot" style="background:var(--cyan)"></span></div>
+          <img class="wm-hand" data-wm="LightDiffusion" src="../wordmarks/LightDiffusion/wordmark-light.png" alt="Light Diffusion wordmark" />
           <p class="mark-role">小三角棱镜折射左右宽光束——本地高分辨率 AI 显影。</p>
           <div class="mark-meta">V1 · 天青代表色</div>
         </div>
 
         <div class="mark-item">
           <img src="../icons/TrackCrate/TrackCrate_512.png" alt="TrackCrate" />
-          <div class="mark-name">TrackCrate <span class="dot" style="background:var(--violet)"></span></div>
+          <img class="wm-hand" data-wm="TrackCrate" src="../wordmarks/TrackCrate/wordmark-light.png" alt="TrackCrate wordmark" />
           <p class="mark-role">粉笔唱片套包住厚涂彩虹黑胶——跨平台 BGM 检索收藏。</p>
           <div class="mark-meta">6D · 紫罗兰代表色</div>
         </div>
@@ -1087,6 +1094,11 @@
         : "当前媒介：深灰黑板 #121214 × 暖白粉笔 × 厚涂七色油画棒";
 
       document.getElementById("extProfileBanner").src = PROFILE_BANNERS[theme];
+
+      const wmFile = theme === "light" ? "wordmark-light.png" : "wordmark-dark.png";
+      document.querySelectorAll("img[data-wm]").forEach(img => {
+        img.src = `../wordmarks/${img.dataset.wm}/${wmFile}`;
+      });
 
       document.querySelectorAll("#galleryGrid .art-piece").forEach(el => {
         const art = byId(el.dataset.id);

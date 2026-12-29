@@ -251,7 +251,18 @@
           </div>
           <div class="entry-kicker">VI Monograph</div>
           <h3>VI 画册总览 <span>→</span></h3>
-          <p>标志、双媒介拉帘、纯平色板、字阶、全套 24×2 插画灯箱与 GitHub / 社媒延展。</p>
+          <p>标志与手写字标、双媒介拉帘、纯平色板、字阶、全套 24×2 插画灯箱与 GitHub / 社媒延展。</p>
+        </a>
+
+        <a class="entry" href="./experiments/chalk-prism/prototypes/wordmarks.html">
+          <div class="entry-media" style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:24px;background:var(--plane)">
+            <img data-wm="AfterFrame" src="./experiments/chalk-prism/wordmarks/AfterFrame/wordmark-light.png" alt="AfterFrame" style="height:36px;width:auto;object-fit:contain" />
+            <img data-wm="LightDiffusion" src="./experiments/chalk-prism/wordmarks/LightDiffusion/wordmark-light.png" alt="Light Diffusion" style="height:38px;width:auto;object-fit:contain" />
+            <img data-wm="TrackCrate" src="./experiments/chalk-prism/wordmarks/TrackCrate/wordmark-light.png" alt="TrackCrate" style="height:38px;width:auto;object-fit:contain" />
+          </div>
+          <div class="entry-kicker">Hand-Lettered Wordmarks</div>
+          <h3>三款手绘品牌字标 &amp; 组合锁版 <span>→</span></h3>
+          <p>与图标同源的粉笔 × 油画棒定制手写字标，含透明底深/浅 PNG、横纵锁版、照片叠字与 README 代码。</p>
         </a>
 
         <a class="entry" href="./experiments/chalk-prism/prototypes/prism-beam-lab.html">
@@ -367,6 +378,10 @@
       const dir = t === "light" ? "illustrations-light" : "illustrations";
       document.querySelectorAll("img[data-art]").forEach(img => {
         img.src = "./experiments/chalk-prism/" + dir + "/" + img.dataset.art;
+      });
+      const wmFile = t === "light" ? "wordmark-light.png" : "wordmark-dark.png";
+      document.querySelectorAll("img[data-wm]").forEach(img => {
+        img.src = "./experiments/chalk-prism/wordmarks/" + img.dataset.wm + "/" + wmFile;
       });
     }
   </script>
