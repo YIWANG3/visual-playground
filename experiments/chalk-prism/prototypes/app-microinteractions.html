@@ -180,7 +180,7 @@
       transition: transform 220ms var(--ease);
     }
     .frame-item:hover .frame-photo { transform: translateY(-2px); }
-    .frame-photo svg.scene { width: 100%; height: 100%; display: block; }
+    .frame-photo img.scene { width: 100%; height: 100%; object-fit: cover; display: block; }
     .frame-photo svg.crayon-mark {
       position: absolute;
       inset: 0;
@@ -227,7 +227,7 @@
       position: absolute;
       inset: 0;
     }
-    .ld-layer svg { width: 100%; height: 100%; display: block; }
+    .ld-layer img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
     #ldAfterLayer {
       clip-path: inset(0 100% 0 0);
       will-change: clip-path;
@@ -440,49 +440,14 @@
       </div>
 
       <div class="ld-stage-wrap" id="ldStage">
-        <!-- BEFORE: cool flat RAW mountain -->
+        <!-- BEFORE: pixel-aligned flat cool ungraded RAW -->
         <div class="ld-layer">
-          <svg viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice">
-            <defs>
-              <linearGradient id="skyBefore" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#1a2130" />
-                <stop offset="55%" stop-color="#3c485e" />
-                <stop offset="100%" stop-color="#5d6878" />
-              </linearGradient>
-            </defs>
-            <rect width="960" height="540" fill="url(#skyBefore)" />
-            <circle cx="710" cy="145" r="48" fill="#8b96a6" opacity="0.22" />
-            <polygon points="0,540 160,290 310,400 490,210 660,360 800,150 960,340 960,540" fill="#232936" />
-            <polygon points="490,210 560,340 492,350" fill="#465164" opacity="0.6" />
-            <polygon points="800,150 875,320 790,335" fill="#4c576b" opacity="0.65" />
-            <polygon points="0,540 240,380 510,460 760,375 960,445 960,540" fill="#171b24" />
-          </svg>
+          <img src="../sample-photos/photo_01_alpenglow_raw.jpg" alt="RAW 原片 v00" />
         </div>
 
-        <!-- AFTER: warm golden Alpenglow developed master -->
+        <!-- AFTER: real developed golden-hour Alpenglow master -->
         <div class="ld-layer" id="ldAfterLayer">
-          <svg viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice">
-            <defs>
-              <linearGradient id="skyAfter" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#1c274d" />
-                <stop offset="46%" stop-color="#b6544a" />
-                <stop offset="72%" stop-color="#f2b25c" />
-                <stop offset="100%" stop-color="#2c3144" />
-              </linearGradient>
-              <radialGradient id="sunGlow" cx="76%" cy="28%" r="42%">
-                <stop offset="0%" stop-color="#ffe599" stop-opacity="0.88" />
-                <stop offset="45%" stop-color="#ff9248" stop-opacity="0.32" />
-                <stop offset="100%" stop-color="#ff9248" stop-opacity="0" />
-              </radialGradient>
-            </defs>
-            <rect width="960" height="540" fill="url(#skyAfter)" />
-            <rect width="960" height="540" fill="url(#sunGlow)" />
-            <polygon points="0,540 160,290 310,400 490,210 660,360 800,150 960,340 960,540" fill="#2b2232" />
-            <polygon points="490,210 560,340 492,350" fill="#f7be65" opacity="0.85" />
-            <polygon points="800,150 875,320 790,335" fill="#ffd97d" opacity="0.96" />
-            <polygon points="160,290 218,380 168,390" fill="#e88a58" opacity="0.55" />
-            <polygon points="0,540 240,380 510,460 760,375 960,445 960,540" fill="#1b1824" />
-          </svg>
+          <img src="../sample-photos/photo_01_alpenglow.jpg" alt="日照金山成片 v03" />
         </div>
 
         <div id="ldScanBeam"></div>
@@ -678,16 +643,16 @@
       drawWave();
     }
 
-    // ===== 1. AFTERFRAME CONTACT SHEET =====
+    // ===== 1. AFTERFRAME CONTACT SHEET (REAL LEICA-STYLE SAMPLE PHOTOS) =====
     const FRAMES = [
-      { id:"01", exif:"28mm · f/2.0", bg:["#203052","#e38252"], state:"picked" },
-      { id:"02", exif:"28mm · f/2.8", bg:["#1b3c3c","#3fa976"], state:"" },
-      { id:"03", exif:"50mm · f/1.4", bg:["#3a234c","#d95b9d"], state:"picked" },
-      { id:"04", exif:"28mm · f/4.0", bg:["#2d2b22","#d9b44a"], state:"" },
-      { id:"05", exif:"35mm · f/2.0", bg:["#1d2a42","#3b99db"], state:"" },
-      { id:"06", exif:"28mm · f/2.0", bg:["#3a2024","#e65c47"], state:"" },
-      { id:"07", exif:"50mm · f/1.8", bg:["#26303b","#6c86a0"], state:"" },
-      { id:"08", exif:"28mm · f/2.8", bg:["#2b233c","#8d5fd9"], state:"" }
+      { id:"01", exif:"28mm · f/2.0", img:"../sample-photos/photo_01_alpenglow.jpg",   state:"picked" },
+      { id:"02", exif:"28mm · f/1.7", img:"../sample-photos/photo_02_kyoto_rain.jpg",  state:"" },
+      { id:"03", exif:"28mm · f/2.8", img:"../sample-photos/photo_03_forest_mist.jpg", state:"picked" },
+      { id:"04", exif:"50mm · f/2.0", img:"../sample-photos/photo_04_window_cat.jpg",  state:"" },
+      { id:"05", exif:"28mm · f/4.0", img:"../sample-photos/photo_05_coast_sunset.jpg",state:"" },
+      { id:"06", exif:"35mm · f/1.4", img:"../sample-photos/photo_06_street_golden.jpg",state:"" },
+      { id:"07", exif:"28mm · f/4.0", img:"../sample-photos/photo_07_arch_shadow.jpg", state:"" },
+      { id:"08", exif:"50mm · f/1.4", img:"../sample-photos/photo_08_vinyl_cafe.jpg",  state:"" }
     ];
     let afMode = "pick";
 
@@ -696,12 +661,7 @@
       grid.innerHTML = FRAMES.map((f, idx) => `
         <div class="frame-item ${f.state}" data-idx="${idx}" onclick="tapFrame(${idx})" oncontextmenu="event.preventDefault();tapFrame(${idx},'reject')">
           <div class="frame-photo">
-            <svg class="scene" viewBox="0 0 240 180" preserveAspectRatio="xMidYMid slice">
-              <defs><linearGradient id="fg${idx}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${f.bg[0]}"/><stop offset="100%" stop-color="${f.bg[1]}"/></linearGradient></defs>
-              <rect width="240" height="180" fill="url(#fg${idx})" />
-              <polygon points="0,180 ${45 + idx*12},${95 - (idx%3)*12} ${135 + idx*6},135 240,${85 + (idx%4)*14} 240,180" fill="rgba(16,18,24,0.42)" />
-              <circle cx="${175 - idx*11}" cy="${42 + (idx%3)*12}" r="${12 + (idx%3)*4}" fill="rgba(245,238,216,0.22)" />
-            </svg>
+            <img class="scene" src="${f.img}" alt="IMG_0${f.id}" loading="lazy" />
             <svg class="crayon-mark" viewBox="0 0 240 180">
               <!-- Chunky hand-drawn warm orange oil-pastel circle in top-right -->
               <path class="mark-path mark-circle" stroke="var(--orange)" stroke-width="5.5"
@@ -785,11 +745,11 @@
       lctx.restore();
     }
 
-    // Pre-draw a welcoming default lasso around the right sunlit peak
+    // Pre-draw a welcoming default lasso around the sunlit alpine snow peaks
     function seedDefaultLasso() {
       const r = ldStage.getBoundingClientRect();
       lassoPoints = [];
-      const cx = r.width * 0.78, cy = r.height * 0.45, rx = r.width * 0.14, ry = r.height * 0.22;
+      const cx = r.width * 0.36, cy = r.height * 0.28, rx = r.width * 0.24, ry = r.height * 0.17;
       for (let i = 0; i <= 28; i++) {
         const a = (i / 28) * Math.PI * 2;
         lassoPoints.push({ x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry });

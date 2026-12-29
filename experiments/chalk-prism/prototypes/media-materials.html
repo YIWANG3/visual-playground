@@ -341,10 +341,12 @@
           <div>
             <div class="ctrl-label">选择内置样片或上传照片</div>
             <div class="preset-row" id="presetBtns">
-              <button class="active" onclick="selectScene('alpenglow', this)">01 · 梅里日照金山</button>
-              <button onclick="selectScene('kyoto', this)">02 · 京都雨夜霓虹</button>
+              <button class="active" onclick="selectScene('alpenglow', this)">01 · 阿尔卑斯日照金山</button>
+              <button onclick="selectScene('kyoto', this)">02 · 京都雨夜灯笼</button>
               <button onclick="selectScene('forest', this)">03 · 北海道松林晨雾</button>
-              <button onclick="selectScene('coast', this)">04 · 镰仓霞光海岸</button>
+              <button onclick="selectScene('cat', this)">04 · 午后窗光橘猫</button>
+              <button onclick="selectScene('coast', this)">05 · 镰仓海暮微光</button>
+              <button onclick="selectScene('vinyl', this)">06 · 黄昏黑胶咖啡馆</button>
             </div>
             <div style="margin-top:16px">
               <label class="upload-link">
@@ -395,7 +397,7 @@
       document.querySelectorAll("img[data-art]").forEach(img => { img.src = dir + img.dataset.art; });
     }
 
-    // ===== OIL-PASTEL PALETTE PRINT ENGINE (Zero-taint local canvas!) =====
+    // ===== OIL-PASTEL PALETTE PRINT ENGINE (REAL SAMPLE PHOTOGRAPHS) =====
     const printCanvas = document.getElementById("printCanvas");
     const pctx = printCanvas.getContext("2d");
     const srcCanvas = document.createElement("canvas");
@@ -406,90 +408,77 @@
     let paper = "cream";
     let extractedPalette = [];
 
-    function drawBuiltInScene(name) {
-      const w = srcCanvas.width, h = srcCanvas.height;
-      sctx.clearRect(0, 0, w, h);
-
-      if (name === "alpenglow") {
-        const sky = sctx.createLinearGradient(0, 0, 0, h * 0.72);
-        sky.addColorStop(0, "#1d2b53");
-        sky.addColorStop(0.45, "#a64c52");
-        sky.addColorStop(0.78, "#f2ad5c");
-        sky.addColorStop(1, "#393e52");
-        sctx.fillStyle = sky; sctx.fillRect(0, 0, w, h);
-
-        sctx.fillStyle = "#292334";
-        sctx.beginPath(); sctx.moveTo(0, h); sctx.lineTo(150, 460); sctx.lineTo(310, 620); sctx.lineTo(490, 320); sctx.lineTo(680, 560); sctx.lineTo(810, 260); sctx.lineTo(w, 480); sctx.lineTo(w, h); sctx.closePath(); sctx.fill();
-
-        sctx.fillStyle = "#f9c86b";
-        sctx.beginPath(); sctx.moveTo(490, 320); sctx.lineTo(565, 495); sctx.lineTo(492, 510); sctx.closePath(); sctx.fill();
-        sctx.fillStyle = "#ffe08c";
-        sctx.beginPath(); sctx.moveTo(810, 260); sctx.lineTo(892, 470); sctx.lineTo(796, 485); sctx.closePath(); sctx.fill();
-
-        sctx.fillStyle = "#181822";
-        sctx.beginPath(); sctx.moveTo(0, h); sctx.lineTo(240, 690); sctx.lineTo(580, 770); sctx.lineTo(w, 660); sctx.lineTo(w, h); sctx.closePath(); sctx.fill();
-      } else if (name === "kyoto") {
-        const bg = sctx.createLinearGradient(0, 0, 0, h);
-        bg.addColorStop(0, "#131826"); bg.addColorStop(0.6, "#21293d"); bg.addColorStop(1, "#10131c");
-        sctx.fillStyle = bg; sctx.fillRect(0, 0, w, h);
-
-        // Warm lanterns & cyan rain reflections
-        const glows = [
-          [240, 360, 170, "#ff5c47"], [650, 320, 190, "#ff9d3b"],
-          [460, 540, 220, "#24b8e6"], [280, 760, 160, "#e64f78"], [680, 740, 150, "#f2c34b"]
-        ];
-        glows.forEach(([x, y, r, c]) => {
-          const g = sctx.createRadialGradient(x, y, 8, x, y, r);
-          g.addColorStop(0, c); g.addColorStop(1, "rgba(19,24,38,0)");
-          sctx.fillStyle = g; sctx.fillRect(0, 0, w, h);
-        });
-        sctx.fillStyle = "#12151f";
-        sctx.fillRect(0, 120, 170, 520);
-        sctx.fillRect(750, 90, 170, 550);
-        // Street wet reflection stripes
-        for (let i = 0; i < 36; i++) {
-          sctx.fillStyle = i % 2 ? "rgba(255,157,59,0.22)" : "rgba(36,184,230,0.2)";
-          sctx.fillRect(190 + (i * 37) % 520, 640 + (i * 19) % 240, 52, 5);
-        }
-      } else if (name === "forest") {
-        const bg = sctx.createLinearGradient(0, 0, 0, h);
-        bg.addColorStop(0, "#cfd9d2"); bg.addColorStop(0.55, "#7fa293"); bg.addColorStop(1, "#1e3a34");
-        sctx.fillStyle = bg; sctx.fillRect(0, 0, w, h);
-        const mist = sctx.createRadialGradient(460, 260, 30, 460, 320, 420);
-        mist.addColorStop(0, "rgba(247,241,218,0.85)"); mist.addColorStop(1, "rgba(247,241,218,0)");
-        sctx.fillStyle = mist; sctx.fillRect(0, 0, w, h);
-        const trees = [
-          ["#3d6659", 560, 12], ["#26483e", 650, 10], ["#152b26", 740, 8]
-        ];
-        trees.forEach(([col, baseY, count]) => {
-          sctx.fillStyle = col;
-          for (let i = 0; i < count; i++) {
-            const x = (i + 0.5) * (w / count) + Math.sin(i * 4) * 28;
-            const topY = baseY - 240 - (i % 3) * 70;
-            sctx.beginPath(); sctx.moveTo(x, topY); sctx.lineTo(x - 68, h); sctx.lineTo(x + 68, h); sctx.closePath(); sctx.fill();
-          }
-        });
-      } else {
-        const sky = sctx.createLinearGradient(0, 0, 0, h * 0.62);
-        sky.addColorStop(0, "#2f5794"); sky.addColorStop(0.5, "#e0878a"); sky.addColorStop(1, "#f7ca7c");
-        sctx.fillStyle = sky; sctx.fillRect(0, 0, w, h * 0.62);
-        const sea = sctx.createLinearGradient(0, h * 0.62, 0, h);
-        sea.addColorStop(0, "#46769e"); sea.addColorStop(0.5, "#234a6e"); sea.addColorStop(1, "#172d44");
-        sctx.fillStyle = sea; sctx.fillRect(0, h * 0.62, w, h * 0.38);
-        sctx.fillStyle = "#fff1c9"; sctx.beginPath(); sctx.arc(460, h * 0.57, 46, 0, Math.PI * 2); sctx.fill();
-        for (let i = 0; i < 18; i++) {
-          sctx.fillStyle = "rgba(255,222,148,0.42)";
-          const rw = 160 - i * 7;
-          sctx.fillRect(460 - rw / 2, h * 0.63 + i * 16, rw, 5);
-        }
+    const SCENE_MAP = {
+      alpenglow: {
+        img: "../sample-photos/photo_01_alpenglow.jpg",
+        title: "Alpine Twilight Alpenglow",
+        exif: "LEICA Q3 · 28mm · f/2.0 · 1/250s · ISO 100",
+        fallback: ["#D89A72", "#6A768C", "#424959", "#B9A59B", "#262B36"]
+      },
+      kyoto: {
+        img: "../sample-photos/photo_02_kyoto_rain.jpg",
+        title: "Kyoto Rain · Pontocho",
+        exif: "LEICA Q3 · 28mm · f/1.7 · 1/60s · ISO 800",
+        fallback: ["#E8A85B", "#52687E", "#6B4A37", "#8FA1B0", "#2A2524"]
+      },
+      forest: {
+        img: "../sample-photos/photo_03_forest_mist.jpg",
+        title: "Hokkaido Morning Mist",
+        exif: "LEICA Q3 · 28mm · f/2.8 · 1/320s · ISO 200",
+        fallback: ["#C9C2AF", "#6E7F5B", "#4B593F", "#8D795E", "#2D3628"]
+      },
+      cat: {
+        img: "../sample-photos/photo_04_window_cat.jpg",
+        title: "Afternoon Sunbeam",
+        exif: "LEICA Q3 · 50mm · f/2.0 · 1/500s · ISO 100",
+        fallback: ["#D68D4A", "#C4B59E", "#9C693D", "#E3DDD2", "#4E3A2A"]
+      },
+      coast: {
+        img: "../sample-photos/photo_05_coast_sunset.jpg",
+        title: "Kamakura Sunset Tide",
+        exif: "LEICA Q3 · 28mm · f/4.0 · 1/640s · ISO 160",
+        fallback: ["#E2C6BE", "#B49FA8", "#897A82", "#62585E", "#3B3736"]
+      },
+      vinyl: {
+        img: "../sample-photos/photo_08_vinyl_cafe.jpg",
+        title: "Dusk Jazz Kissa",
+        exif: "LEICA Q3 · 50mm · f/1.4 · 1/80s · ISO 800",
+        fallback: ["#B78456", "#8E9689", "#BE8E84", "#5F4231", "#242120"]
       }
+    };
+
+    let activeFallback = SCENE_MAP.alpenglow.fallback;
+
+    function drawImageCoverToSrc(img) {
+      const side = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height);
+      const sx = ((img.naturalWidth || img.width) - side) / 2;
+      const sy = ((img.naturalHeight || img.height) - side) / 2;
+      sctx.clearRect(0, 0, srcCanvas.width, srcCanvas.height);
+      sctx.drawImage(img, sx, sy, side, side, 0, 0, srcCanvas.width, srcCanvas.height);
       extractPaletteFromSource();
       renderPrint();
     }
 
+    function loadSampleScene(name) {
+      const s = SCENE_MAP[name];
+      activeFallback = s.fallback;
+      const img = new Image();
+      img.onload = () => drawImageCoverToSrc(img);
+      img.src = s.img;
+    }
+
     // Quantize 5 distinct visually rich dominant colors from srcCanvas
     function extractPaletteFromSource() {
-      const data = sctx.getImageData(0, 0, srcCanvas.width, srcCanvas.height).data;
+      let data;
+      try {
+        data = sctx.getImageData(0, 0, srcCanvas.width, srcCanvas.height).data;
+      } catch (e) {
+        extractedPalette = activeFallback.slice();
+        document.getElementById("swatchRow").innerHTML = extractedPalette.map(hex =>
+          `<div class="ex-dot" title="${hex}" style="background:${hex}"></div>`
+        ).join("");
+        return;
+      }
       const buckets = new Map();
       const step = 18;
       for (let y = 0; y < srcCanvas.height; y += step) {
@@ -509,13 +498,13 @@
         .map(v => {
           const r = Math.round(v.r / v.n), g = Math.round(v.g / v.n), b = Math.round(v.b / v.n);
           const sat = Math.max(r, g, b) - Math.min(r, g, b);
-          return { r, g, b, score: v.n * (1 + sat / 140) };
+          return { r, g, b, score: v.n * (1 + sat / 120) };
         })
         .sort((a, b) => b.score - a.score);
 
       const picked = [];
       for (const c of candidates) {
-        if (picked.every(p => Math.hypot(p.r - c.r, p.g - c.g, p.b - c.b) > 58)) {
+        if (picked.every(p => Math.hypot(p.r - c.r, p.g - c.g, p.b - c.b) > 52)) {
           picked.push(c);
           if (picked.length === 5) break;
         }
@@ -616,15 +605,10 @@
     function selectScene(name, btn) {
       document.querySelectorAll("#presetBtns button").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
-      const titles = {
-        alpenglow: ["Meili Snow Mountain", "LEICA Q3 · 28mm · f/2.0 · 1/250s · ISO 100"],
-        kyoto: ["Kyoto Rain · Pontocho", "LEICA Q3 · 28mm · f/1.7 · 1/60s · ISO 1600"],
-        forest: ["Hokkaido Morning Mist", "SONY A7CR · 50mm · f/2.8 · 1/500s · ISO 200"],
-        coast: ["Kamakura Sunset Tide", "FUJIFILM X100VI · 23mm · f/4.0 · 1/1000s · ISO 160"]
-      };
-      document.getElementById("inTitle").value = titles[name][0];
-      document.getElementById("inExif").value = titles[name][1];
-      drawBuiltInScene(name);
+      const s = SCENE_MAP[name];
+      document.getElementById("inTitle").value = s.title;
+      document.getElementById("inExif").value = s.exif;
+      loadSampleScene(name);
     }
 
     function setPaper(p) {
@@ -639,15 +623,8 @@
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          // Center-crop square into srcCanvas
-          const side = Math.min(img.width, img.height);
-          const sx = (img.width - side) / 2;
-          const sy = (img.height - side) / 2;
-          sctx.clearRect(0, 0, srcCanvas.width, srcCanvas.height);
-          sctx.drawImage(img, sx, sy, side, side, 0, 0, srcCanvas.width, srcCanvas.height);
           document.getElementById("inTitle").value = file.name.replace(/\.[^.]+$/, "");
-          extractPaletteFromSource();
-          renderPrint();
+          drawImageCoverToSrc(img);
         };
         img.src = reader.result;
       };
@@ -666,7 +643,7 @@
       a.click();
     }
 
-    drawBuiltInScene("alpenglow");
+    loadSampleScene("alpenglow");
   </script>
 </body>
 </html>

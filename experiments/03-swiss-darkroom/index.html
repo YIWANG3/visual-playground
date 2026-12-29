@@ -132,8 +132,22 @@
     .vf-scene {
       width: 100%;
       height: 100%;
+      object-fit: cover;
+      display: block;
       transition: filter 120ms linear;
     }
+    .vf-top-bar {
+      position: absolute;
+      top: 14px;
+      right: 18px;
+      display: flex;
+      gap: 14px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.58);
+      z-index: 4;
+    }
+    .vf-top-bar button:hover, .vf-top-bar button.active { color: #ffffff; }
     /* Minimal Leica rangefinder framelines — functional instrument marks only */
     .vf-reticle {
       position: absolute;
@@ -310,23 +324,13 @@
     <!-- Live Optical Rangefinder Exposure Instrument -->
     <div class="instrument-wrap">
       <div class="viewfinder">
-        <svg id="vfScene" class="vf-scene" viewBox="0 0 1200 514" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <linearGradient id="bwSky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#18191c" />
-              <stop offset="55%" stop-color="#6e7278" />
-              <stop offset="100%" stop-color="#c4c6c8" />
-            </linearGradient>
-          </defs>
-          <rect width="1200" height="514" fill="url(#bwSky)" />
-          <!-- Distant sharp Alpine ridge -->
-          <polygon id="bgRidge" points="0,514 200,260 390,370 610,145 830,330 1010,185 1200,320 1200,514" fill="#2a2b2e" />
-          <polygon points="610,145 700,305 612,315" fill="#e6e7e9" opacity="0.82" />
-          <polygon points="1010,185 1090,310 1005,318" fill="#d0d2d6" opacity="0.65" />
-          <!-- Architectural minimalist foreground -->
-          <polygon points="0,514 290,355 620,440 940,360 1200,420 1200,514" fill="#111214" />
-          <rect x="572" y="295" width="56" height="219" fill="#09090b" />
-        </svg>
+        <img id="vfScene" class="vf-scene" src="../chalk-prism/sample-photos/photo_01_alpenglow_bw.jpg" alt="Leica Monochrom Frame" />
+
+        <div class="vf-top-bar">
+          <button class="active" onclick="setVfPhoto('alpine', this)">01 ALPINE</button>
+          <button onclick="setVfPhoto('arch', this)">02 CONCRETE</button>
+          <button onclick="setVfPhoto('kyoto', this)">03 KYOTO</button>
+        </div>
 
         <div class="vf-reticle">
           <span class="tl"></span><span class="tr"></span>
@@ -336,7 +340,7 @@
 
         <div class="vf-readout">
           <span id="vfMeta">28mm · f/2.8 · 1/250s · ISO 100</span>
-          <span id="vfEv">EV +0.0 · LINEAR RAW</span>
+          <span id="vfEv">EV +0.0 · LEICA MONOCHROM</span>
         </div>
       </div>
 
@@ -413,23 +417,39 @@
     buildTicks("ticksEv", 25, 12);
     buildTicks("ticksF", 25, 8);
 
+    const VF_PHOTOS = {
+      alpine: { src: "../chalk-prism/sample-photos/photo_01_alpenglow_bw.jpg", gray: false },
+      arch:   { src: "../chalk-prism/sample-photos/photo_07_arch_shadow.jpg",  gray: true  },
+      kyoto:  { src: "../chalk-prism/sample-photos/photo_02_kyoto_rain.jpg",   gray: true  }
+    };
+    let curPhotoKey = "alpine";
+
+    function setVfPhoto(k, btn) {
+      curPhotoKey = k;
+      document.getElementById("vfScene").src = VF_PHOTOS[k].src;
+      btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      updateOptics(null, null);
+    }
+
     function updateOptics(evVal, fIdx) {
       if (evVal !== null) curEv = parseFloat(evVal);
       if (fIdx !== null) curFIdx = parseInt(fIdx, 10);
 
       const fStop = F_STOPS[curFIdx];
       const bright = Math.pow(2, curEv * 0.42);
-      const contrast = 1 + Math.max(0, curEv) * 0.08;
-      const blurPx = Math.max(0, (3 - curFIdx) * 1.15);
+      const contrast = 1.06 + Math.max(0, curEv) * 0.08;
+      const blurPx = Math.max(0, (2 - curFIdx) * 1.15);
+      const grayStr = VF_PHOTOS[curPhotoKey].gray ? "grayscale(1) " : "";
 
-      document.getElementById("vfScene").style.filter = `brightness(${bright.toFixed(2)}) contrast(${contrast.toFixed(2)})`;
-      document.getElementById("bgRidge").style.filter = blurPx > 0 ? `blur(${blurPx.toFixed(1)}px)` : "none";
+      document.getElementById("vfScene").style.filter =
+        `${grayStr}brightness(${bright.toFixed(2)}) contrast(${contrast.toFixed(2)}) blur(${blurPx.toFixed(2)}px)`;
 
       const evStr = (curEv >= 0 ? "+" : "") + curEv.toFixed(1);
       document.getElementById("evLabel").textContent = `${evStr} EV`;
       document.getElementById("fLabel").textContent = `f/${fStop}`;
       document.getElementById("vfMeta").textContent = `28mm · f/${fStop} · 1/250s · ISO 100`;
-      document.getElementById("vfEv").textContent = `EV ${evStr} · LINEAR RAW`;
+      document.getElementById("vfEv").textContent = `EV ${evStr} · LEICA MONOCHROM`;
     }
 
     function setMode(m) {
