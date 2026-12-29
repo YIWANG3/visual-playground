@@ -12,7 +12,20 @@
       color: #f5eed8;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
       -webkit-font-smoothing: antialiased;
+      transition: background 200ms ease, color 200ms ease;
     }
+    body.light {
+      background: #f5f2e8;
+      color: #1c1d22;
+    }
+    body.light h1 { color: #111215; }
+    body.light .card { background: #ffffff; border-color: rgba(28,29,34,0.10); }
+    body.light .art-wrap { background: #f5f2e8; }
+    body.light .title { color: #111215; }
+    body.light .desc { color: #5c5a54; }
+    body.light .badge { background: rgba(28,29,34,0.07); color: #1c1d22; }
+    body.light .filters button { background: #ede8dc; color: #5c5a54; border-color: rgba(28,29,34,0.12); }
+    body.light .filters button.active { background: #1c1d22; color: #f5eed8; border-color: #1c1d22; }
     header {
       max-width: 1280px;
       margin: 0 auto;
@@ -164,6 +177,7 @@
       <button onclick="filter('spot', this)">1:1 概念小图 (14)</button>
       <button onclick="filter('poster', this)">3:4 竖版底图 (3)</button>
       <button onclick="filter('abstract', this)">纯抽象 (4)</button>
+      <button id="modeToggle" onclick="toggleMode()" style="border-style:dashed">☀︎ 切浅色素描纸 (24)</button>
     </div>
   </header>
 
@@ -201,12 +215,19 @@
       { file: "24_abstract_pastel_constellation.jpg", tags: ["spot", "abstract"], ratio: "1:1", title: "24 · 抽象三几何品牌徽章", desc: "方框、三角、圆弧三几何交汇于星芒与油画棒彩带，抽象统一三款应用。适合设置/关于页。" },
     ];
 
+    let curCat = 'all';
+    let isLight = false;
+
+    function dirPrefix() { return isLight ? '../illustrations-light/' : '../illustrations/'; }
+
     function render(cat) {
+      curCat = cat;
       const list = cat === 'all' ? ITEMS : ITEMS.filter(x => x.tags.includes(cat));
+      const pfx = dirPrefix();
       document.getElementById('grid').innerHTML = list.map(it => `
         <article class="card">
           <div class="art-wrap" onclick="openLB('${it.file}')">
-            <img src="../illustrations/${it.file}" alt="${it.title}" loading="lazy" />
+            <img src="${pfx}${it.file}" alt="${it.title}" loading="lazy" />
           </div>
           <div class="meta">
             <div class="meta-top">
@@ -220,14 +241,21 @@
       `).join('');
     }
 
+    function toggleMode() {
+      isLight = !isLight;
+      document.body.classList.toggle('light', isLight);
+      document.getElementById('modeToggle').textContent = isLight ? '☾ 切深色黑板 (24)' : '☀︎ 切浅色素描纸 (24)';
+      render(curCat);
+    }
+
     function filter(cat, btn) {
-      document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.filters button:not(#modeToggle)').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       render(cat);
     }
 
     function openLB(file) {
-      document.getElementById('lb-img').src = '../illustrations/' + file;
+      document.getElementById('lb-img').src = dirPrefix() + file;
       document.getElementById('lb').classList.add('open');
     }
 

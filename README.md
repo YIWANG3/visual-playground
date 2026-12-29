@@ -20,12 +20,15 @@
 - **交互原型（本地双击或静态服务直开，纯离线无外部依赖）**：
   - [index.html](./index.html) — 实验场总入口
   - [prototypes/website.html](./experiments/chalk-prism/prototypes/website.html) — 官网杂志画廊样板（整合 16 张概念插画 + 中英切换）
+  - [prototypes/light-dark-compare.html](./experiments/chalk-prism/prototypes/light-dark-compare.html) — **浅色背景 & 双媒介对比实验室**（黑板粉笔 ↔ 素描纸炭笔实时拉帘 + 浅色 UI 案例 + AA 色板）
   - [prototypes/ui-refactor.html](./experiments/chalk-prism/prototypes/ui-refactor.html) — 三款 App UI 重构案例（工作态 / 空态 / AI 加载 / 组件库）
-  - [prototypes/illustrations.html](./experiments/chalk-prism/prototypes/illustrations.html) — 全套 24 张概念插画分类灯箱画廊
+  - [prototypes/illustrations.html](./experiments/chalk-prism/prototypes/illustrations.html) — 全套 24×2（深色黑板 + 浅色素描纸）概念插画分类灯箱画廊
   - [prototypes/brand-assets.html](./experiments/chalk-prism/prototypes/brand-assets.html) — 9 张 GitHub 头图、社媒海报与 VI 总览板画廊
-- **成品资产**：
+- **成品资产与工具**：
   - `icons/` — `AfterFrame`、`LightDiffusion`、`TrackCrate` 三套完整 `.icns` / `1024px` / `512px` / `.iconset` / 原画
-  - `illustrations/` — 24 张无字高清概念插画（16:9 宽幅场景、1:1 UI/功能概念图、3:4 竖版底图与纯抽象视觉）
+  - `illustrations/` — 24 张深色黑板无字高清概念插画
+  - `illustrations-light/` — 24 张浅色温润素描纸炭笔双生概念插画（与深色版像素级对齐）
+  - `scripts/dark_to_sketchbook.swift` — 零依赖一键转换脚本，后续新画任何黑板概念图可秒出浅色素描纸双生版
   - `brand-assets/` — GitHub 个人主页明暗双版 Banner、三仓 OG 封面、社媒横/竖/方图与 VI 总板
 
 ## 本地快速预览

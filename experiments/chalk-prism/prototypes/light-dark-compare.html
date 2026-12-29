@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chalk &amp; Prism — Light Mode &amp; Dual-Medium VI Lab</title>
+  <link rel="stylesheet" href="../tokens/tokens.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--cp-bg-base);
+      color: var(--cp-ink-primary);
+      font-family: var(--cp-font-ui);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.55;
+      transition: background 220ms ease, color 220ms ease;
+    }
+    button { font-family: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--cp-bg-base) 86%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--cp-border-hairline);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 36px 24px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+    .eyebrow {
+      font-family: var(--cp-font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cp-ink-secondary);
+    }
+    h1 { margin: 6px 0 0; font-size: clamp(26px, 3.6vw, 38px); color: var(--cp-ink-strong); letter-spacing: -0.025em; }
+    h2 { margin: 4px 0 0; font-size: 24px; color: var(--cp-ink-strong); letter-spacing: -0.02em; }
+    .sub { margin: 8px 0 0; font-size: 14.5px; color: var(--cp-ink-secondary); max-width: 720px; }
+
+    .seg {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--cp-bg-panel);
+      border: 1px solid var(--cp-border-hairline);
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--cp-ink-secondary);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .seg button.active {
+      background: var(--cp-cta-bg);
+      color: var(--cp-cta-ink);
+      font-weight: 600;
+    }
+
+    /* Interactive Dark/Light Split Curtain */
+    .split-wrap {
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border-subtle);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--cp-shadow-card);
+    }
+    .split-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 520px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--cp-border-hairline);
+      background: #f5f2e8;
+      user-select: none;
+    }
+    .split-stage.sq { aspect-ratio: 1 / 1; max-width: 520px; margin: 0 auto; }
+    .split-stage img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .split-dark {
+      clip-path: inset(0 calc(100% - var(--curtain, 50%)) 0 0);
+    }
+    .curtain-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--curtain, 50%);
+      width: 2px;
+      background: #ffffff;
+      box-shadow: 0 0 12px rgba(0,0,0,0.45);
+      pointer-events: none;
+    }
+    .curtain-knob {
+      position: absolute;
+      top: 50%;
+      left: var(--curtain, 50%);
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #1c1d22;
+      color: #f5eed8;
+      border: 2px solid #f5eed8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+      pointer-events: none;
+    }
+    .badge-float {
+      position: absolute;
+      top: 14px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--cp-font-mono);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* 3-Column Pattern Comparison */
+    .pat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .pat-card {
+      background: #f5f2e8;
+      color: #1c1d22;
+      border: 1px solid rgba(28, 29, 34, 0.12);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 14px 34px rgba(28, 26, 22, 0.08);
+    }
+    .pat-tag {
+      font-family: var(--cp-font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pat-card h3 { margin: 0; font-size: 16px; color: #111215; }
+    .pat-card p { margin: 0; font-size: 13px; color: #5c5a54; }
+
+    /* Light-Mode App UI Showcase Grid */
+    .ui-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+    .mac-card {
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border-subtle);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--cp-shadow-card);
+      display: flex;
+      flex-direction: column;
+    }
+    .mac-bar {
+      height: 38px;
+      padding: 0 14px;
+      background: var(--cp-bg-panel);
+      border-bottom: 1px solid var(--cp-border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--cp-ink-secondary);
+    }
+    .swatch-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+    .sw {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--cp-border-hairline);
+      background: var(--cp-bg-elevated);
+    }
+
+    @media (max-width: 920px) {
+      .pat-grid, .ui-grid { grid-template-columns: 1fr; }
+      .swatch-row { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:14px">
+        <a href="../../../index.html" class="cp-kbd">← playground</a>
+        <strong style="font-size:14px;color:var(--cp-ink-strong)">浅色背景与双媒介实验室（Chalkboard ↔ Sketchbook）</strong>
+      </div>
+      <div class="seg">
+        <button id="thm-light" class="active" onclick="setTheme('light')">☀︎ 素描纸浅色</button>
+        <button id="thm-dark" onclick="setTheme('dark')">☾ 黑板深色</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- SECTION 1: LIVE DARK <-> LIGHT CURTAIN COMPARISON -->
+    <section>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px">
+        <div>
+          <div class="eyebrow">01 · DUAL-MEDIUM TRANSPOSITION</div>
+          <h1>黑板粉笔 ↔ 温润档案素描纸：实时拉帘对比</h1>
+          <p class="sub">同一只手、同一套构图与 7 色油画棒：深色是黑板 + 白粉笔，浅色转译为 <code>#F5F2E8</code> 棉质素描纸 + <code>#1C1D22</code> 炭笔蜡笔 + 暖金星芒心。</p>
+        </div>
+        <div class="seg" style="flex-wrap:wrap">
+          <button class="active" onclick="pickPair('01_hero_trilogy_wide.jpg', false, this)">01 三件套</button>
+          <button onclick="pickPair('02_light_diffusion_scene.jpg', false, this)">02 雪山</button>
+          <button onclick="pickPair('15_abstract_refraction_wide.jpg', false, this)">15 抽象</button>
+          <button onclick="pickPair('18_ui_import_dropzone.jpg', true, this)">18 拖入</button>
+          <button onclick="pickPair('19_ui_ai_thinking_spark.jpg', true, this)">19 星轨</button>
+          <button onclick="pickPair('13_spot_empty_404.jpg', true, this)">13 空箱</button>
+          <button onclick="pickPair('10_spot_people_and_pets.jpg', true, this)">10 人宠</button>
+        </div>
+      </div>
+
+      <div class="split-wrap">
+        <div id="curtainStage" class="split-stage" style="--curtain:50%">
+          <img id="imgLight" src="../illustrations-light/01_hero_trilogy_wide.jpg" alt="Light Archival Paper" />
+          <img id="imgDark" class="split-dark" src="../illustrations/01_hero_trilogy_wide.jpg" alt="Dark Obsidian Chalkboard" />
+          <div class="curtain-line"></div>
+          <div class="curtain-knob">⇄</div>
+          <span class="badge-float" style="left:14px;background:rgba(18,18,20,0.82);color:#f5eed8">DARK · #121214 黑板粉笔</span>
+          <span class="badge-float" style="right:14px;background:rgba(245,242,232,0.92);color:#1c1d22;border:1px solid rgba(28,29,34,0.14)">LIGHT · #F5F2E8 素描纸炭笔</span>
+        </div>
+        <div style="margin-top:14px;display:flex;align-items:center;gap:14px;font-size:12.5px;color:var(--cp-ink-secondary)">
+          <span>拖动滑杆实时比较</span>
+          <input type="range" min="5" max="95" value="50" oninput="document.getElementById('curtainStage').style.setProperty('--curtain', this.value + '%')" style="flex:1;accent-color:var(--cp-accent-afterframe);cursor:pointer" />
+          <span class="cp-kbd">24 张全套均已双生对齐</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: THREE WAYS TO HANDLE ILLUSTRATIONS ON LIGHT PAPER -->
+    <section>
+      <div class="eyebrow">02 · ILLUSTRATION PLACEMENT RULES ON LIGHT BACKGROUNDS</div>
+      <h2>浅色背景放插画的两种正解 vs 常见反例</h2>
+      <p class="sub" style="margin-bottom:20px">以下三张卡固定呈现于 <code>#F5F2E8</code> 浅色纸面背景上，方便直接判断哪种方案最适合你的具体页面。</p>
+
+      <div class="pat-grid">
+        <div class="pat-card">
+          <span class="pat-tag" style="color:#1b9847">✓ 方案 A · 首选推荐（原生浅色素描纸）</span>
+          <div style="height:220px;display:flex;align-items:center;justify-content:center;background:#f5f2e8;border-radius:14px">
+            <img src="../illustrations-light/18_ui_import_dropzone.jpg" alt="Pattern A" class="cp-illustration-melt" style="max-height:205px;max-width:100%" />
+          </div>
+          <h3>像直接画在纸面上一样无边界</h3>
+          <p>用 <code>illustrations-light/</code> 双生图 + <code>#F5F2E8</code> 基底 + 径向羽化。最适合浅色模式下的空画布、404、加载态与浅色官网。</p>
+        </div>
+
+        <div class="pat-card">
+          <span class="pat-tag" style="color:#0c92c2">✓ 方案 B · 辅用（黑板画框镶嵌 Plaque）</span>
+          <div class="cp-slate-plaque" style="height:220px;display:flex;align-items:center;justify-content:center;padding:12px">
+            <img src="../illustrations/18_ui_import_dropzone.jpg" alt="Pattern B" style="max-height:196px;max-width:100%" />
+          </div>
+          <h3>有意识地做成一块“挂在纸上的黑板”</h3>
+          <p>适合需要高对比锚点或复用原版暗房图时，必须给 <code>20px</code> 圆角 + 暖阴影，且每屏不超过 1–2 块。</p>
+        </div>
+
+        <div class="pat-card">
+          <span class="pat-tag" style="color:#d92d20">✕ 错误反例（直接 CSS filter: invert）</span>
+          <div style="height:220px;display:flex;align-items:center;justify-content:center;background:#ffffff;border-radius:14px;overflow:hidden">
+            <img src="../illustrations/18_ui_import_dropzone.jpg" alt="Bad Invert" style="max-height:205px;max-width:100%;filter:invert(1)" />
+          </div>
+          <h3>粗暴反相会彻底毁掉油画棒色相</h3>
+          <p>红橙黄反相成刺眼青蓝，黑板底反相成冷灰块，彻底失去品牌 7 色光谱基因。永远不要用简单反相。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: LIGHT-MODE UI REFACTOR REAL DEMOS -->
+    <section>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:18px">
+        <div>
+          <div class="eyebrow">03 · LIGHT-MODE PRODUCT UI IN ACTION</div>
+          <h2>浅色模式真实界面样板（含摄影色准混合画布）</h2>
+          <p class="sub">侧边栏与空态用温润素描纸 + 炭笔主按钮（<code>#1C1D22</code> 底 + <code>#F5EED8</code> 字）；修图画布支持切换「中性中灰」或「混合暗房」保色准。</p>
+        </div>
+        <div class="seg">
+          <button id="well-gray" class="active" onclick="setWell('gray')">画布：中性中灰 #D6D4CE</button>
+          <button id="well-dark" onclick="setWell('dark')">画布：混合暗房 #18191D</button>
+        </div>
+      </div>
+
+      <div class="ui-grid">
+        <!-- Light Diffusion + AfterFrame Hybrid Light UI -->
+        <div class="mac-card">
+          <div class="mac-bar">
+            <div style="display:flex;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#eb3d31"></span><span style="width:10px;height:10px;border-radius:50%;background:#f6ca2d"></span><span style="width:10px;height:10px;border-radius:50%;background:#2bb85b"></span></div>
+            <div style="display:flex;align-items:center;gap:8px;color:var(--cp-ink-strong);font-weight:600">
+              <img src="../icons/LightDiffusion/LightDiffusion_512.png" alt="" style="width:18px;height:18px" />
+              Light Diffusion · 浅色素描纸模式
+            </div>
+            <span class="cp-kbd">⌘E 导出</span>
+          </div>
+          <div style="display:grid;grid-template-columns:190px 1fr;flex:1;min-height:330px">
+            <aside style="background:var(--cp-bg-panel);border-right:1px solid var(--cp-border-hairline);padding:14px;display:flex;flex-direction:column;gap:8px;font-size:12px">
+              <div style="font-family:var(--cp-font-mono);font-size:10.5px;color:var(--cp-ink-muted)">VERSIONS</div>
+              <div style="padding:8px 10px;border-radius:9px;background:var(--cp-bg-elevated);border:1px solid var(--cp-border-hairline)">v00 原片 RAW</div>
+              <div style="padding:8px 10px;border-radius:9px;background:color-mix(in srgb, var(--cp-cyan) 13%, var(--cp-bg-elevated));border:1px solid color-mix(in srgb, var(--cp-cyan) 48%, transparent);color:var(--cp-ink-strong);font-weight:600">v03 日照金山 ●</div>
+              <div style="margin-top:auto;padding-top:10px;border-top:1px solid var(--cp-border-hairline);display:flex;flex-direction:column;gap:8px">
+                <button class="cp-btn-primary" style="padding:7px 10px;font-size:12px;cursor:pointer">导出成品 ⌘E</button>
+                <button class="cp-btn-prism" style="padding:7px 10px;font-size:12px;cursor:pointer">✦ 开始重绘选区</button>
+              </div>
+            </aside>
+            <div id="photoWell" style="background:#d6d4ce;padding:18px;display:flex;flex-direction:column;justify-content:space-between;transition:background 200ms ease">
+              <div style="height:225px;border-radius:10px;overflow:hidden;border:1px solid rgba(0,0,0,0.12);background:linear-gradient(180deg,#1a2342 0%,#b85346 46%,#f2b25c 66%,#202636 100%);position:relative">
+                <svg viewBox="0 0 420 220" style="width:100%;height:100%" preserveAspectRatio="none">
+                  <polygon points="0,220 120,88 230,158 325,74 420,220" fill="#25202b"/>
+                  <polygon points="325,74 378,136 326,142" fill="#f7ca68" opacity="0.92"/>
+                  <ellipse cx="328" cy="112" rx="58" ry="34" fill="none" stroke="#f5eed8" stroke-width="2" stroke-dasharray="7 5"/>
+                </svg>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:8px 12px;border-radius:10px;background:var(--cp-bg-elevated);border:1px solid var(--cp-border-hairline);font-size:12px">
+                <span style="color:var(--cp-ink-secondary)">暖纸壳 + 中性画布：界面通透且绝不干扰修图色准</span>
+                <span class="cp-kbd">Redlamp v21</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TrackCrate Light-Mode Popover -->
+        <div class="mac-card" style="background:var(--cp-bg-base)">
+          <div class="mac-bar">
+            <div style="display:flex;align-items:center;gap:8px;color:var(--cp-ink-strong);font-weight:600">
+              <img src="../icons/TrackCrate/TrackCrate_512.png" alt="" style="width:18px;height:18px" />
+              TrackCrate · 浅色浮窗
+            </div>
+            <span class="cp-kbd">⌘L</span>
+          </div>
+          <div style="padding:18px;display:flex;flex-direction:column;gap:12px;flex:1;justify-content:space-between">
+            <div style="display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--cp-bg-elevated);border:1px solid color-mix(in srgb, var(--cp-violet) 45%, transparent)">
+              <span style="flex:1;font-size:12.5px">雪山航拍空灵女声 · 03:42</span>
+              <button class="cp-btn-primary" style="padding:5px 10px;font-size:11.5px;background:var(--cp-violet);color:#fff;cursor:pointer">搜索 ⌘↵</button>
+            </div>
+            <div style="text-align:center;padding:8px 6px">
+              <img id="tcArt" src="../illustrations-light/19_ui_ai_thinking_spark.jpg" alt="AI Thinking" class="cp-illustration-melt" style="width:152px;height:152px;margin:0 auto 6px" />
+              <div style="font-size:13.5px;font-weight:600;color:var(--cp-ink-strong)">正在核对 03:42 原曲版本…</div>
+              <div style="font-size:12px;color:var(--cp-ink-secondary);margin-top:2px">插画无缝融进 #F5F2E8 浅色浮窗</div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-family:var(--cp-font-mono);font-size:10.5px;color:var(--cp-ink-secondary);margin-bottom:5px">
+                <span>Aurora Drift</span><span>01:28 / 03:24</span>
+              </div>
+              <div class="cp-progress-track"><div class="cp-progress-fill" style="width:52%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: AA-CALIBRATED SPECTRUM COMPARISON -->
+    <section>
+      <div class="eyebrow">04 · WCAG AA PAPER-CALIBRATED SPECTRUM</div>
+      <h2>7 色油画棒明暗双套色值对照（浅底自动压深 ~12%）</h2>
+      <p class="sub" style="margin-bottom:18px">尤其是粉笔黄、天青与翠绿，在浅色纸面上必须压深亮度，才能让文字、星级和选中环清晰锐利。</p>
+      <div class="swatch-row">
+        <div class="sw"><div style="height:42px;background:#eb3d31"></div><div style="height:42px;background:#d92d20"></div><div style="padding:8px;font-family:var(--cp-font-mono);font-size:10.5px"><div>D #EB3D31</div><div style="color:var(--cp-ink-secondary)">L #D92D20</div></div></div>
+        <div class="sw"><div style="height:42px;background:#f57e25"></div><div style="height:42px;background:#df6410"></div><div style="padding:8px;font-family:var(--cp-font-mono);font-size:10.5px"><div>D #F57E25</div><div style="color:var(--cp-ink-secondary)">L #DF6410</div></div></div>
+        <div class="sw"><div style="height:42px;background:#f6ca2d"></div><div style="height:42px;background:#c48904"></div><div style="padding:8px;font-family:var(--cp-font-mono);font-size:10.5px"><div>D #F6CA2D</div><div style="color:var(--cp-ink-secondary)">L #C48904</div></div></div>
+        <div class="sw"><div style="height:42px;background:#2bb85b"></div><div style="height:42px;background:#1b9847"></div><div style="padding:8px;font-family:var(--cp-font-mono);font-size:10.5px"><div>D #2BB85B</div><div style="color:var(--cp-ink-secondary)">L #1B9847</div></div></div>
+        <div class="sw"><div style="height:42px;background:#22b6e6"></div><div style="height:42px;background:#0c92c2"></div><div style="padding:8px;font-family:var(--cp-font-mono);font-size:10.5px"><div>D #22B6E6</div><div style="color:var(--cp-ink-secondary)">L #0C92C2</div></div></div>
+        <div class="sw"><div style="height:42px;background:#346be8"></div><div style="height:42px;background:#2558d4"></div><div style="padding:8px;font-family:var(--cp-font-mono);font-size:10.5px"><div>D #346BE8</div><div style="color:var(--cp-ink-secondary)">L #2558D4</div></div></div>
+        <div class="sw"><div style="height:42px;background:#a442e6"></div><div style="height:42px;background:#8c2ed1"></div><div style="padding:8px;font-family:var(--cp-font-mono);font-size:10.5px"><div>D #A442E6</div><div style="color:var(--cp-ink-secondary)">L #8C2ED1</div></div></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function setTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      document.getElementById('thm-light').classList.toggle('active', t === 'light');
+      document.getElementById('thm-dark').classList.toggle('active', t === 'dark');
+      document.getElementById('tcArt').src = (t === 'dark' ? '../illustrations/' : '../illustrations-light/') + '19_ui_ai_thinking_spark.jpg';
+    }
+
+    function pickPair(file, isSq, btn) {
+      btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const st = document.getElementById('curtainStage');
+      st.classList.toggle('sq', isSq);
+      document.getElementById('imgDark').src = '../illustrations/' + file;
+      document.getElementById('imgLight').src = '../illustrations-light/' + file;
+    }
+
+    function setWell(w) {
+      document.getElementById('photoWell').style.background = w === 'gray' ? '#d6d4ce' : '#18191d';
+      document.getElementById('well-gray').classList.toggle('active', w === 'gray');
+      document.getElementById('well-dark').classList.toggle('active', w === 'dark');
+    }
+  </script>
+</body>
+</html>
