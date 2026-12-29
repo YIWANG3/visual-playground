@@ -753,30 +753,41 @@
       </div>
     </section>
 
-    <!-- 01. TRILOGY MARKS -->
+    <!-- 01. TRILOGY MARKS & WORDMARKS -->
     <section id="marks">
-      <div class="kicker">01 · Marks</div>
-      <h2>三款应用，同一支笔</h2>
-      <p class="lead">用统一的儿童手绘粉笔线与厚涂七色油画棒把三款产品收束为一个家族；三者共享同一套材质语言，各自只保留一个核心符号。</p>
+      <div class="section-head">
+        <div>
+          <div class="kicker">01 · Marks &amp; Wordmarks</div>
+          <h2>三款应用，同一支笔</h2>
+        </div>
+        <div class="tab-row" id="wmTabs">
+          <button onclick="setWmVer('v1', this)">V1 经典粉笔</button>
+          <button onclick="setWmVer('v2', this)">V2 胖蜡笔大写</button>
+          <button class="active" onclick="setWmVer('v3', this)">V3 撞色折射</button>
+          <button onclick="setWmVer('v4', this)">V4 签名手写</button>
+          <a href="./wordmarks.html" style="font-family:var(--mono);font-size:12px;color:var(--ink-faint)">全部 12 版 →</a>
+        </div>
+      </div>
+      <p class="lead">用统一的儿童手绘粉笔线与厚涂七色油画棒把三款产品的图标与手写字标收束为一个家族；切换上方 V1–V4 可实时预览四套不同气质的手绘字标。</p>
 
       <div class="marks-row">
         <div class="mark-item">
           <img src="../icons/AfterFrame/AfterFrame_512.png" alt="AfterFrame" />
-          <img class="wm-hand" data-wm="AfterFrame" src="../wordmarks/AfterFrame/wordmark-light.png" alt="AfterFrame wordmark" />
+          <img class="wm-hand" data-wm="AfterFrame" src="../wordmarks/AfterFrame/v3-light.png" alt="AfterFrame wordmark" />
           <p class="mark-role">单框拍立得彩边与暖白闪光——管理、聚类与切图。</p>
           <div class="mark-meta">5A · 暖橘代表色</div>
         </div>
 
         <div class="mark-item">
           <img src="../icons/LightDiffusion/LightDiffusion_512.png" alt="Light Diffusion" />
-          <img class="wm-hand" data-wm="LightDiffusion" src="../wordmarks/LightDiffusion/wordmark-light.png" alt="Light Diffusion wordmark" />
+          <img class="wm-hand" data-wm="LightDiffusion" src="../wordmarks/LightDiffusion/v3-light.png" alt="Light Diffusion wordmark" />
           <p class="mark-role">小三角棱镜折射左右宽光束——本地高分辨率 AI 显影。</p>
           <div class="mark-meta">V1 · 天青代表色</div>
         </div>
 
         <div class="mark-item">
           <img src="../icons/TrackCrate/TrackCrate_512.png" alt="TrackCrate" />
-          <img class="wm-hand" data-wm="TrackCrate" src="../wordmarks/TrackCrate/wordmark-light.png" alt="TrackCrate wordmark" />
+          <img class="wm-hand" data-wm="TrackCrate" src="../wordmarks/TrackCrate/v3-light.png" alt="TrackCrate wordmark" />
           <p class="mark-role">粉笔唱片套包住厚涂彩虹黑胶——跨平台 BGM 检索收藏。</p>
           <div class="mark-meta">6D · 紫罗兰代表色</div>
         </div>
@@ -1035,6 +1046,7 @@
     ];
 
     let theme = "light";
+    let wmVer = "v3";
     let curtainId = "01";
     let lbMode = null; // "art" or "single"
     let lbIndex = 0;
@@ -1095,9 +1107,9 @@
 
       document.getElementById("extProfileBanner").src = PROFILE_BANNERS[theme];
 
-      const wmFile = theme === "light" ? "wordmark-light.png" : "wordmark-dark.png";
+      const wmSuffix = theme === "light" ? "light" : "dark";
       document.querySelectorAll("img[data-wm]").forEach(img => {
-        img.src = `../wordmarks/${img.dataset.wm}/${wmFile}`;
+        img.src = `../wordmarks/${img.dataset.wm}/${wmVer}-${wmSuffix}.png`;
       });
 
       document.querySelectorAll("#galleryGrid .art-piece").forEach(el => {
@@ -1107,6 +1119,15 @@
 
       renderColors();
       if (lbMode === "art") updateLightboxArt();
+    }
+
+    function setWmVer(v, btn) {
+      wmVer = v;
+      if (btn) {
+        btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      }
+      syncThemeAssets();
     }
 
     function setTheme(next) {
