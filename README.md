@@ -8,18 +8,20 @@
 
 个人产品线的视觉设计实验场，用于在正式迁移到 **AfterFrame**、**Light Diffusion**、**TrackCrate** 及后续项目前，独立迭代视觉体系、物理互动原型、实用封面工具与反方向风格对照。
 
-所有实验按方向分目录隔离，纯离线零外部依赖，直接双击 [index.html](./index.html) 或启动本地静态服务即可体验。
+- **在线预览（GitHub Pages）**：https://yiwang3.github.io/visual-playground/
+
+所有实验按方向分目录隔离，纯离线零外部依赖，可直接访问在线页面或本地起静态服务体验。
 
 ## 实验目录
 
 ### 01 · `experiments/chalk-prism/` — 手绘粉笔 × 厚涂油画棒 × 棱镜光
-- **无框极简 VI 画册与互动实验室**：
-  - [prototypes/vi-monograph.html](./experiments/chalk-prism/prototypes/vi-monograph.html) — **无框极简 VI 画册总览**（零卡片框、零边线，涵盖标志、双媒介拉帘、纯平色板、字阶、全套 24×2 插画灯箱与延展）
+- **VI 画册与互动实验室**：
+  - [prototypes/vi-monograph.html](./experiments/chalk-prism/prototypes/vi-monograph.html) — **VI 画册总览**（涵盖三款标志、双媒介拉帘、纯平色板、字阶、全套 24×2 插画灯箱与延展）
   - [prototypes/prism-beam-lab.html](./experiments/chalk-prism/prototypes/prism-beam-lab.html) — **物理互动实验室**：鼠标实时白光折射七色光扇显影 + 2 FPS 绘本笔触微抖 + 油画棒自由涂鸦与黑板擦（支持黑板 / 素描纸 / 蓝晒）
   - [prototypes/app-microinteractions.html](./experiments/chalk-prism/prototypes/app-microinteractions.html) — **三款 App 灵光微交互 & Web Audio 拟物声效**：AfterFrame 红蜡笔圈片、Light Diffusion 粉笔套索 + 七色折射显影扫描、TrackCrate 滑出旋转彩虹黑胶 + 手绘蜡笔波形
   - [prototypes/media-materials.html](./experiments/chalk-prism/prototypes/media-materials.html) — **四重物理材质实验室**：普鲁士蓝暗房蓝晒法（Cyanotype）+ **油画棒自动取色相纸**（支持拖入本地照片自动提取 5 主色并导出 1080×1440 PNG）
   - [prototypes/poster-studio.html](./experiments/chalk-prism/prototypes/poster-studio.html) — **小红书 / X / GitHub Release 社媒封面一键生成器**（3:4 / 16:9 / 1:1 导出高清 PNG）
-  - [prototypes/quiet-ui-review.html](./experiments/chalk-prism/prototypes/quiet-ui-review.html) — 无框极简 App UI 案例（v1.2）
+  - [prototypes/quiet-ui-review.html](./experiments/chalk-prism/prototypes/quiet-ui-review.html) — App UI 视觉重构案例（v1.2）
   - 归档参考：[illustrations.html](./experiments/chalk-prism/prototypes/illustrations.html) · [website.html](./experiments/chalk-prism/prototypes/website.html) · [brand-assets.html](./experiments/chalk-prism/prototypes/brand-assets.html) · [light-dark-compare.html](./experiments/chalk-prism/prototypes/light-dark-compare.html)
 - **核心设计指南与工程资产**：
   - [DESIGN_GUIDE.md](./experiments/chalk-prism/DESIGN_GUIDE.md) · [tokens/ChalkPrismTokens.swift](./experiments/chalk-prism/tokens/ChalkPrismTokens.swift) · [tokens/tokens.css](./experiments/chalk-prism/tokens/tokens.css) · [scripts/dark_to_sketchbook.swift](./experiments/chalk-prism/scripts/dark_to_sketchbook.swift)
