@@ -6,42 +6,36 @@
 
 # visual-playground
 
-个人产品线的视觉设计实验场，用于在正式迁移到 **AfterFrame**、**Light Diffusion**、**TrackCrate** 及后续项目前，独立迭代图标风格、概念插画、Design Tokens、官网排版与 UI 重构样板。
+个人产品线的视觉设计实验场，用于在正式迁移到 **AfterFrame**、**Light Diffusion**、**TrackCrate** 及后续项目前，独立迭代视觉体系、物理互动原型、实用封面工具与反方向风格对照。
 
-所有实验按方向分目录管理，成熟后再按需抽离迁移回各自产品仓库。
+所有实验按方向分目录隔离，纯离线零外部依赖，直接双击 [index.html](./index.html) 或启动本地静态服务即可体验。
 
 ## 实验目录
 
-### `experiments/chalk-prism/` — 手绘粉笔 × 厚涂油画棒（第一套实验主题）
-- **核心设计指南**：[DESIGN_GUIDE.md](./experiments/chalk-prism/DESIGN_GUIDE.md)（85/12/3 暗房色彩原则、浅色双媒介转译、v1.2 无框极简原则与 24 张插画落位表）
-- **工程级 Design Tokens**：
-  - [tokens/tokens.css](./experiments/chalk-prism/tokens/tokens.css)（React / Electron / Web 直接接入）
-  - [tokens/ChalkPrismTokens.swift](./experiments/chalk-prism/tokens/ChalkPrismTokens.swift)（SwiftUI / macOS 原生直接接入）
-- **交互原型（本地双击或静态服务直开，纯离线无外部依赖）**：
-  - [index.html](./index.html) — 实验场总入口（无框极简画廊索引，支持素描纸 / 黑板即时切换）
-  - [prototypes/vi-monograph.html](./experiments/chalk-prism/prototypes/vi-monograph.html) — **无框极简 VI 画册总览**（零卡片框、零边线、零胶囊，涵盖三款标志、双媒介拉帘、纯平色板、字阶、全套 24×2 插画与延展物料）
+### 01 · `experiments/chalk-prism/` — 手绘粉笔 × 厚涂油画棒 × 棱镜光
+- **无框极简 VI 画册与互动实验室**：
+  - [prototypes/vi-monograph.html](./experiments/chalk-prism/prototypes/vi-monograph.html) — **无框极简 VI 画册总览**（零卡片框、零边线，涵盖标志、双媒介拉帘、纯平色板、字阶、全套 24×2 插画灯箱与延展）
+  - [prototypes/prism-beam-lab.html](./experiments/chalk-prism/prototypes/prism-beam-lab.html) — **物理互动实验室**：鼠标实时白光折射七色光扇显影 + 2 FPS 绘本笔触微抖 + 油画棒自由涂鸦与黑板擦（支持黑板 / 素描纸 / 蓝晒）
+  - [prototypes/app-microinteractions.html](./experiments/chalk-prism/prototypes/app-microinteractions.html) — **三款 App 灵光微交互 & Web Audio 拟物声效**：AfterFrame 红蜡笔圈片、Light Diffusion 粉笔套索 + 七色折射显影扫描、TrackCrate 滑出旋转彩虹黑胶 + 手绘蜡笔波形
+  - [prototypes/media-materials.html](./experiments/chalk-prism/prototypes/media-materials.html) — **四重物理材质实验室**：普鲁士蓝暗房蓝晒法（Cyanotype）+ **油画棒自动取色相纸**（支持拖入本地照片自动提取 5 主色并导出 1080×1440 PNG）
+  - [prototypes/poster-studio.html](./experiments/chalk-prism/prototypes/poster-studio.html) — **小红书 / X / GitHub Release 社媒封面一键生成器**（3:4 / 16:9 / 1:1 导出高清 PNG）
   - [prototypes/quiet-ui-review.html](./experiments/chalk-prism/prototypes/quiet-ui-review.html) — 无框极简 App UI 案例（v1.2）
-  - [prototypes/website.html](./experiments/chalk-prism/prototypes/website.html) — 官网杂志画廊样板（整合 16 张概念插画 + 中英切换）
-  - [prototypes/light-dark-compare.html](./experiments/chalk-prism/prototypes/light-dark-compare.html) — **浅色背景 & 双媒介对比实验室**（黑板粉笔 ↔ 素描纸炭笔实时拉帘 + 浅色 UI 案例 + AA 色板）
-  - [prototypes/ui-refactor.html](./experiments/chalk-prism/prototypes/ui-refactor.html) — 三款 App UI 重构案例（工作态 / 空态 / AI 加载 / 组件库）
-  - [prototypes/illustrations.html](./experiments/chalk-prism/prototypes/illustrations.html) — 全套 24×2（深色黑板 + 浅色素描纸）概念插画分类灯箱画廊
-  - [prototypes/brand-assets.html](./experiments/chalk-prism/prototypes/brand-assets.html) — 9 张 GitHub 头图、社媒海报与 VI 总览板画廊
-- **成品资产与工具**：
-  - `icons/` — `AfterFrame`、`LightDiffusion`、`TrackCrate` 三套完整 `.icns` / `1024px` / `512px` / `.iconset` / 原画
-  - `illustrations/` — 24 张深色黑板无字高清概念插画
-  - `illustrations-light/` — 24 张浅色温润素描纸炭笔双生概念插画（与深色版像素级对齐）
-  - `scripts/dark_to_sketchbook.swift` — 零依赖一键转换脚本，后续新画任何黑板概念图可秒出浅色素描纸双生版
-  - `brand-assets/` — GitHub 个人主页明暗双版 Banner、三仓 OG 封面、社媒横/竖/方图与 VI 总板
+  - 归档参考：[illustrations.html](./experiments/chalk-prism/prototypes/illustrations.html) · [website.html](./experiments/chalk-prism/prototypes/website.html) · [brand-assets.html](./experiments/chalk-prism/prototypes/brand-assets.html) · [light-dark-compare.html](./experiments/chalk-prism/prototypes/light-dark-compare.html)
+- **核心设计指南与工程资产**：
+  - [DESIGN_GUIDE.md](./experiments/chalk-prism/DESIGN_GUIDE.md) · [tokens/ChalkPrismTokens.swift](./experiments/chalk-prism/tokens/ChalkPrismTokens.swift) · [tokens/tokens.css](./experiments/chalk-prism/tokens/tokens.css) · [scripts/dark_to_sketchbook.swift](./experiments/chalk-prism/scripts/dark_to_sketchbook.swift)
+  - `icons/`（三套完整 `.icns` / `.iconset` / PNG）、`illustrations/`（24 张黑板）、`illustrations-light/`（24 张素描纸）、`brand-assets/`（9 张 GitHub 与社媒成品）
+
+### 02 · `experiments/02-riso-overprint/` — Riso 孔版三色叠印风
+- [experiments/02-riso-overprint/index.html](./experiments/02-riso-overprint/index.html) — 仅用荧光粉、群青蓝、向日葵黄三套油墨 `multiply` 叠印混色，内置实时「套印错位」滑杆与单色滚筒开关。
+
+### 03 · `experiments/03-swiss-darkroom/` — 德味精密暗房风
+- [experiments/03-swiss-darkroom/index.html](./experiments/03-swiss-darkroom/index.html) — 零插画、纯黑白灰与 Leica 红 / 柯达琥珀色单一刻度点，内置可调光圈与 EV 曝光补偿的测距取景器。
 
 ## 本地快速预览
 
-直接双击根目录 `index.html`，或者在仓库根目录起一个零依赖静态服务：
+在仓库根目录启动零依赖静态服务（推荐，支持所有页面的本地外链插画导出 PNG）：
 
 ```sh
 python3 -m http.server 8123
 # 打开 http://localhost:8123
 ```
-
-## 后续新增实验
-
-新增下一套视觉探索时，直接在 `experiments/<theme-name>/` 下建目录并在根目录 `index.html` 追加卡片即可，各套实验互相隔离、互不污染。

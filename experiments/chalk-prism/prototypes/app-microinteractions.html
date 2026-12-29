@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三款 App 灵光微交互 &amp; 拟物声效实验室</title>
+  <style>
+    :root {
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+      --mono: "SF Mono", Menlo, Monaco, ui-monospace, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html[data-theme="light"] {
+      --bg: #f5f2e8;
+      --bg-bar: rgba(245, 242, 232, 0.86);
+      --plane: #eeeadf;
+      --ink-strong: #111215;
+      --ink: #24252a;
+      --muted: #6e6b63;
+      --faint: #9b978d;
+      --cta-bg: #1c1d22;
+      --cta-ink: #f5eed8;
+      --orange: #df6410;
+      --red: #d92d20;
+      --cyan: #0c92c2;
+      --violet: #8c2ed1;
+    }
+    html[data-theme="dark"] {
+      --bg: #121214;
+      --bg-bar: rgba(18, 18, 20, 0.86);
+      --plane: #17181c;
+      --ink-strong: #ffffff;
+      --ink: #f5eed8;
+      --muted: #9a968b;
+      --faint: #66625a;
+      --cta-bg: #f5eed8;
+      --cta-ink: #121214;
+      --orange: #ff7a1a;
+      --red: #ff3b30;
+      --cyan: #1ec8ff;
+      --violet: #b64cff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 260ms var(--ease), color 260ms var(--ease);
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-bar);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .row-links { display: flex; align-items: center; gap: 20px; }
+    .row-links a:hover, .row-links button:hover { color: var(--ink-strong); }
+    .row-links button.active {
+      color: var(--ink-strong);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 5px;
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 48px 32px 140px;
+    }
+
+    .intro h1 {
+      font-size: clamp(34px, 4.8vw, 52px);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--ink-strong);
+    }
+    .intro p {
+      margin-top: 16px;
+      max-width: 600px;
+      font-size: 16px;
+      color: var(--muted);
+    }
+
+    section.lab { padding-top: 112px; }
+    .kicker {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .kicker img { width: 22px; height: 22px; object-fit: contain; }
+    h2 {
+      margin-top: 12px;
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--ink-strong);
+    }
+    .desc {
+      margin-top: 10px;
+      max-width: 580px;
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .btn-text {
+      padding: 4px 0;
+      transition: color 160ms;
+    }
+    .btn-text:hover { color: var(--ink-strong); }
+    .btn-text.active {
+      color: var(--ink-strong);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 5px;
+    }
+    .btn-primary {
+      background: var(--cta-bg);
+      color: var(--cta-ink);
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: opacity 160ms;
+    }
+    .btn-primary:hover { opacity: 0.88; }
+
+    /* ===== 1. AFTERFRAME: CONTACT SHEET CRAYON CIRCLE ===== */
+    .contact-grid {
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .frame-item {
+      cursor: pointer;
+      position: relative;
+    }
+    .frame-photo {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      border-radius: 6px;
+      overflow: hidden;
+      transition: transform 220ms var(--ease);
+    }
+    .frame-item:hover .frame-photo { transform: translateY(-2px); }
+    .frame-photo svg.scene { width: 100%; height: 100%; display: block; }
+    .frame-photo svg.crayon-mark {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .mark-path {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      transition: stroke-dashoffset 360ms var(--ease);
+    }
+    .frame-item.picked .mark-circle { stroke-dashoffset: 0; }
+    .frame-item.rejected .mark-cross { stroke-dashoffset: 0; }
+    .frame-item.rejected .frame-photo { opacity: 0.45; }
+
+    .frame-meta {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--faint);
+    }
+    .frame-item.picked .frame-meta { color: var(--orange); font-weight: 600; }
+
+    /* ===== 2. LIGHT DIFFUSION: CHALK LASSO + PRISM SCAN DEVELOP ===== */
+    .ld-stage-wrap {
+      margin-top: 28px;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 540px;
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: crosshair;
+      touch-action: none;
+      background: #141720;
+    }
+    .ld-layer {
+      position: absolute;
+      inset: 0;
+    }
+    .ld-layer svg { width: 100%; height: 100%; display: block; }
+    #ldAfterLayer {
+      clip-path: inset(0 100% 0 0);
+      will-change: clip-path;
+    }
+    #ldScanBeam {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -18%;
+      width: 16%;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(255,59,48,0.55) 18%,
+        rgba(255,122,26,0.72) 32%,
+        rgba(255,210,31,0.8) 46%,
+        rgba(56,217,108,0.68) 60%,
+        rgba(30,200,255,0.78) 74%,
+        rgba(182,76,255,0.58) 88%,
+        transparent 100%);
+      filter: blur(8px);
+    }
+    #ldLassoCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      filter: url(#ld-boil);
+    }
+
+    /* ===== 3. TRACKCRATE: SLIDING RAINBOW VINYL + CRAYON WAVEFORM ===== */
+    .tc-layout {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 56px;
+      align-items: center;
+    }
+    .vinyl-stage {
+      position: relative;
+      height: 240px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .vinyl-disc {
+      position: absolute;
+      left: 36px;
+      width: 212px;
+      height: 212px;
+      transition: transform 680ms var(--ease);
+    }
+    .vinyl-stage.playing .vinyl-disc {
+      transform: translateX(96px);
+    }
+    .vinyl-spin {
+      width: 100%;
+      height: 100%;
+      animation: spin33 4.8s linear infinite;
+      animation-play-state: paused;
+    }
+    .vinyl-stage.playing .vinyl-spin { animation-play-state: running; }
+    @keyframes spin33 { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .vinyl-sleeve {
+      position: relative;
+      z-index: 2;
+      width: 224px;
+      height: 224px;
+    }
+
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .track-row {
+      padding: 12px 14px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      text-align: left;
+      transition: background-color 180ms;
+    }
+    .track-row:hover { background: var(--plane); }
+    .track-row.active { background: var(--plane); }
+    .track-title { font-weight: 600; color: var(--ink-strong); }
+    .track-sub { font-size: 13px; color: var(--muted); }
+    .track-dur { font-family: var(--mono); font-size: 12px; color: var(--faint); }
+
+    .wave-wrap {
+      margin-top: 24px;
+      padding: 0 14px;
+    }
+    #waveCanvas {
+      width: 100%;
+      height: 62px;
+      display: block;
+      cursor: pointer;
+    }
+    .wave-foot {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--faint);
+    }
+
+    /* Foley Sound Pad */
+    .foley-strip {
+      margin-top: 96px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 28px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .foley-strip button {
+      color: var(--ink-strong);
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 5px;
+      text-decoration-color: var(--faint);
+    }
+    .foley-strip button:hover { text-decoration-color: var(--ink-strong); }
+
+    @media (max-width: 860px) {
+      .contact-grid { grid-template-columns: repeat(2, 1fr); }
+      .tc-layout { grid-template-columns: 1fr; gap: 36px; }
+    }
+    @media (max-width: 560px) {
+      .topbar-inner, main { padding-left: 20px; padding-right: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <filter id="ld-boil">
+        <feTurbulence id="ldTurb" type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="1" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="2.0" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="row-links">
+        <a href="../../../index.html">← playground</a>
+        <span style="color:var(--ink-strong);font-weight:600">App 灵光微交互 &amp; 声效</span>
+      </div>
+      <div class="row-links">
+        <a href="#afterframe">AfterFrame 圈片</a>
+        <a href="#lightdiffusion">Light Diffusion 显影</a>
+        <a href="#trackcrate">TrackCrate 黑胶</a>
+      </div>
+      <div class="row-links">
+        <button id="sfxBtn" class="active" onclick="toggleSfx()">拟物声效：开</button>
+        <span style="color:var(--faint)">·</span>
+        <button id="th-light" class="active" onclick="setTheme('light')">素描纸</button>
+        <span style="color:var(--faint)">/</span>
+        <button id="th-dark" onclick="setTheme('dark')">黑板</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="intro">
+      <h1>把画风长进产品动作里</h1>
+      <p>不只是换颜色和插画——让油画棒圈片、粉笔圈选折射显影、纸套滑出旋转彩虹黑胶和极轻的拟物 Foley 声效，成为三款 App 真正的交互灵魂。</p>
+    </div>
+
+    <!-- 1. AFTERFRAME -->
+    <section id="afterframe" class="lab">
+      <div class="kicker"><img src="../icons/AfterFrame/AfterFrame_512.png" alt="" /> 01 · AfterFrame · Contact Sheet</div>
+      <h2>暗房蜡笔圈片</h2>
+      <p class="desc">直接点击照片，用一笔暖橘油画棒在画面角落画圈留用；切到「划掉」或右键，用红粉笔随手划叉跳过。</p>
+
+      <div class="toolbar">
+        <div class="row-links">
+          <button id="afPickMode" class="btn-text active" onclick="setAfMode('pick')">暖橘圈选 O</button>
+          <button id="afRejMode" class="btn-text" onclick="setAfMode('reject')">红笔划掉 ×</button>
+          <button class="btn-text" onclick="clearContact()">清空笔迹</button>
+        </div>
+        <span id="afStat" style="font-family:var(--mono);font-size:12px">已留用 2 / 8</span>
+      </div>
+
+      <div class="contact-grid" id="contactGrid"></div>
+    </section>
+
+    <!-- 2. LIGHT DIFFUSION -->
+    <section id="lightdiffusion" class="lab">
+      <div class="kicker"><img src="../icons/LightDiffusion/LightDiffusion_512.png" alt="" /> 02 · Light Diffusion · Refraction Develop</div>
+      <h2>手绘粉笔圈选 + 七色折射显影</h2>
+      <p class="desc">在灰暗原片上按住拖动，用会微抖的暖白粉笔圈出想提亮的雪山区域，然后点「折射显影」——一道七色棱镜光带会横扫画面揭开日照金山。</p>
+
+      <div class="toolbar">
+        <div class="row-links">
+          <button class="btn-primary" onclick="runDevelop()">折射显影 ↵</button>
+          <button class="btn-text" onclick="resetDevelop()">恢复原片</button>
+          <button class="btn-text" onclick="clearLasso()">清除粉笔选区</button>
+        </div>
+        <span id="ldStatus" style="font-family:var(--mono);font-size:12px">在照片上拖动即可画粉笔套索</span>
+      </div>
+
+      <div class="ld-stage-wrap" id="ldStage">
+        <!-- BEFORE: cool flat RAW mountain -->
+        <div class="ld-layer">
+          <svg viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="skyBefore" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1a2130" />
+                <stop offset="55%" stop-color="#3c485e" />
+                <stop offset="100%" stop-color="#5d6878" />
+              </linearGradient>
+            </defs>
+            <rect width="960" height="540" fill="url(#skyBefore)" />
+            <circle cx="710" cy="145" r="48" fill="#8b96a6" opacity="0.22" />
+            <polygon points="0,540 160,290 310,400 490,210 660,360 800,150 960,340 960,540" fill="#232936" />
+            <polygon points="490,210 560,340 492,350" fill="#465164" opacity="0.6" />
+            <polygon points="800,150 875,320 790,335" fill="#4c576b" opacity="0.65" />
+            <polygon points="0,540 240,380 510,460 760,375 960,445 960,540" fill="#171b24" />
+          </svg>
+        </div>
+
+        <!-- AFTER: warm golden Alpenglow developed master -->
+        <div class="ld-layer" id="ldAfterLayer">
+          <svg viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="skyAfter" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1c274d" />
+                <stop offset="46%" stop-color="#b6544a" />
+                <stop offset="72%" stop-color="#f2b25c" />
+                <stop offset="100%" stop-color="#2c3144" />
+              </linearGradient>
+              <radialGradient id="sunGlow" cx="76%" cy="28%" r="42%">
+                <stop offset="0%" stop-color="#ffe599" stop-opacity="0.88" />
+                <stop offset="45%" stop-color="#ff9248" stop-opacity="0.32" />
+                <stop offset="100%" stop-color="#ff9248" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <rect width="960" height="540" fill="url(#skyAfter)" />
+            <rect width="960" height="540" fill="url(#sunGlow)" />
+            <polygon points="0,540 160,290 310,400 490,210 660,360 800,150 960,340 960,540" fill="#2b2232" />
+            <polygon points="490,210 560,340 492,350" fill="#f7be65" opacity="0.85" />
+            <polygon points="800,150 875,320 790,335" fill="#ffd97d" opacity="0.96" />
+            <polygon points="160,290 218,380 168,390" fill="#e88a58" opacity="0.55" />
+            <polygon points="0,540 240,380 510,460 760,375 960,445 960,540" fill="#1b1824" />
+          </svg>
+        </div>
+
+        <div id="ldScanBeam"></div>
+        <canvas id="ldLassoCanvas"></canvas>
+      </div>
+    </section>
+
+    <!-- 3. TRACKCRATE -->
+    <section id="trackcrate" class="lab">
+      <div class="kicker"><img src="../icons/TrackCrate/TrackCrate_512.png" alt="" /> 03 · TrackCrate · Vinyl &amp; Crayon Wave</div>
+      <h2>纸套滑出的彩虹黑胶与手绘声波</h2>
+      <p class="desc">点击黑胶纸套或任意曲目试听：唱针轻落，七色彩虹黑胶滑出半截旋转；下方的手绘油画棒波形可直接点击拖动定位。</p>
+
+      <div class="tc-layout">
+        <div class="vinyl-stage" id="vinylStage" onclick="togglePlay()">
+          <!-- Sliding spinning chunky 7-color vinyl disc -->
+          <div class="vinyl-disc">
+            <svg class="vinyl-spin" viewBox="0 0 220 220">
+              <circle cx="110" cy="110" r="102" fill="#17171a" />
+              <circle cx="110" cy="110" r="94" fill="none" stroke="#ff3b30" stroke-width="7.5" stroke-dasharray="140 8 240 6 190 8" />
+              <circle cx="110" cy="110" r="83" fill="none" stroke="#ff7a1a" stroke-width="7.5" stroke-dasharray="190 7 160 8 150 7" />
+              <circle cx="110" cy="110" r="72" fill="none" stroke="#ffd21f" stroke-width="7.5" stroke-dasharray="120 7 210 6 110 8" />
+              <circle cx="110" cy="110" r="61" fill="none" stroke="#38d96c" stroke-width="7.5" stroke-dasharray="170 6 140 7 60 8" />
+              <circle cx="110" cy="110" r="50" fill="none" stroke="#1ec8ff" stroke-width="7.5" stroke-dasharray="150 6 140 6" />
+              <circle cx="110" cy="110" r="39" fill="none" stroke="#b64cff" stroke-width="7.5" stroke-dasharray="110 7 120 6" />
+              <circle cx="110" cy="110" r="24" fill="#f5eed8" />
+              <circle cx="110" cy="110" r="6" fill="#17171a" />
+            </svg>
+          </div>
+          <!-- Hand-drawn warm-white chalk record sleeve -->
+          <svg class="vinyl-sleeve" viewBox="0 0 224 224">
+            <rect x="6" y="6" width="212" height="212" rx="14" fill="#1b1c20" />
+            <path d="M 16 14 Q 112 10 208 15 Q 214 110 209 208 Q 112 214 15 209 Q 10 112 16 14 Z"
+              fill="none" stroke="#f5eed8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Hand-drawn center starburst -->
+            <g stroke="#f5eed8" stroke-width="3.5" stroke-linecap="round">
+              <line x1="112" y1="74" x2="112" y2="112" />
+              <line x1="93" y1="93" x2="131" y2="93" />
+              <line x1="99" y1="80" x2="125" y2="106" />
+              <line x1="125" y1="80" x2="99" y2="106" />
+            </g>
+            <text id="sleeveLabel" x="112" y="156" text-anchor="middle" fill="#f5eed8" font-family="SF Mono, monospace" font-size="11.5" letter-spacing="1.5">AURORA DRIFT</text>
+            <text id="sleeveState" x="112" y="176" text-anchor="middle" fill="#9a968b" font-family="SF Mono, monospace" font-size="10.5">CLICK TO PLAY</text>
+          </svg>
+        </div>
+
+        <div>
+          <div class="track-list" id="trackList"></div>
+          <div class="wave-wrap">
+            <canvas id="waveCanvas"></canvas>
+            <div class="wave-foot">
+              <span id="tcTime">00:00</span>
+              <span id="tcHint">点击声波任意位置跳转</span>
+              <span id="tcDur">03:24</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Foley Sound Palette preview -->
+      <div class="foley-strip">
+        <span>单独试听拟物 Foley 音效（纯 Web Audio 实时合成，零音频文件）：</span>
+        <button onclick="sfxCrayon()">蜡笔划过纸面</button>
+        <button onclick="sfxChalk()">粉笔轻扫黑板</button>
+        <button onclick="sfxPrismShimmer()">棱镜折射显影</button>
+        <button onclick="sfxPaperFlip()">素描纸翻页</button>
+        <button onclick="sfxNeedleDrop()">黑胶唱针落槽</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ===== PROCEDURAL FOLEY SOUND ENGINE (Web Audio API) =====
+    let sfxOn = true;
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!sfxOn) return null;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function noiseBuffer(ctx, duration) {
+      const len = Math.floor(ctx.sampleRate * duration);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+      return buf;
+    }
+
+    function sfxCrayon() {
+      const ctx = ensureAudio(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffer(ctx, 0.22);
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass"; bp.frequency.setValueAtTime(1150, now); bp.frequency.linearRampToValueAtTime(1700, now + 0.18); bp.Q.value = 1.8;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.09, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+      src.connect(bp).connect(gain).connect(ctx.destination);
+      src.start(now);
+    }
+
+    function sfxChalk() {
+      const ctx = ensureAudio(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffer(ctx, 0.14);
+      const hp = ctx.createBiquadFilter();
+      hp.type = "bandpass"; hp.frequency.value = 2600; hp.Q.value = 2.4;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.055, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      src.connect(hp).connect(gain).connect(ctx.destination);
+      src.start(now);
+    }
+
+    function sfxPaperFlip() {
+      const ctx = ensureAudio(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffer(ctx, 0.16);
+      const lp = ctx.createBiquadFilter();
+      lp.type = "bandpass"; lp.frequency.setValueAtTime(900, now); lp.frequency.exponentialRampToValueAtTime(2200, now + 0.14); lp.Q.value = 1.1;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.11, now + 0.035);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      src.connect(lp).connect(gain).connect(ctx.destination);
+      src.start(now);
+    }
+
+    function sfxPrismShimmer() {
+      const ctx = ensureAudio(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+      notes.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = f;
+        const t = now + idx * 0.07;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(0.045, t + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.58);
+      });
+    }
+
+    function sfxNeedleDrop() {
+      const ctx = ensureAudio(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(140, now);
+      osc.frequency.exponentialRampToValueAtTime(52, now + 0.07);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.09);
+
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffer(ctx, 0.25);
+      const hp = ctx.createBiquadFilter();
+      hp.type = "highpass"; hp.frequency.value = 3400;
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.028, now + 0.02);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      src.connect(hp).connect(ng).connect(ctx.destination);
+      src.start(now + 0.02);
+    }
+
+    function toggleSfx() {
+      sfxOn = !sfxOn;
+      const btn = document.getElementById("sfxBtn");
+      btn.classList.toggle("active", sfxOn);
+      btn.textContent = sfxOn ? "拟物声效：开" : "拟物声效：关";
+      if (!sfxOn && isPlaying) stopSynthLoop();
+      else if (sfxOn) sfxPaperFlip();
+    }
+
+    function setTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      document.getElementById("th-light").classList.toggle("active", t === "light");
+      document.getElementById("th-dark").classList.toggle("active", t === "dark");
+      sfxPaperFlip();
+      drawWave();
+    }
+
+    // ===== 1. AFTERFRAME CONTACT SHEET =====
+    const FRAMES = [
+      { id:"01", exif:"28mm · f/2.0", bg:["#203052","#e38252"], state:"picked" },
+      { id:"02", exif:"28mm · f/2.8", bg:["#1b3c3c","#3fa976"], state:"" },
+      { id:"03", exif:"50mm · f/1.4", bg:["#3a234c","#d95b9d"], state:"picked" },
+      { id:"04", exif:"28mm · f/4.0", bg:["#2d2b22","#d9b44a"], state:"" },
+      { id:"05", exif:"35mm · f/2.0", bg:["#1d2a42","#3b99db"], state:"" },
+      { id:"06", exif:"28mm · f/2.0", bg:["#3a2024","#e65c47"], state:"" },
+      { id:"07", exif:"50mm · f/1.8", bg:["#26303b","#6c86a0"], state:"" },
+      { id:"08", exif:"28mm · f/2.8", bg:["#2b233c","#8d5fd9"], state:"" }
+    ];
+    let afMode = "pick";
+
+    function renderContact() {
+      const grid = document.getElementById("contactGrid");
+      grid.innerHTML = FRAMES.map((f, idx) => `
+        <div class="frame-item ${f.state}" data-idx="${idx}" onclick="tapFrame(${idx})" oncontextmenu="event.preventDefault();tapFrame(${idx},'reject')">
+          <div class="frame-photo">
+            <svg class="scene" viewBox="0 0 240 180" preserveAspectRatio="xMidYMid slice">
+              <defs><linearGradient id="fg${idx}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${f.bg[0]}"/><stop offset="100%" stop-color="${f.bg[1]}"/></linearGradient></defs>
+              <rect width="240" height="180" fill="url(#fg${idx})" />
+              <polygon points="0,180 ${45 + idx*12},${95 - (idx%3)*12} ${135 + idx*6},135 240,${85 + (idx%4)*14} 240,180" fill="rgba(16,18,24,0.42)" />
+              <circle cx="${175 - idx*11}" cy="${42 + (idx%3)*12}" r="${12 + (idx%3)*4}" fill="rgba(245,238,216,0.22)" />
+            </svg>
+            <svg class="crayon-mark" viewBox="0 0 240 180">
+              <!-- Chunky hand-drawn warm orange oil-pastel circle in top-right -->
+              <path class="mark-path mark-circle" stroke="var(--orange)" stroke-width="5.5"
+                d="M 192 22 C 216 18 228 42 220 58 C 212 74 180 76 172 56 C 166 39 182 18 205 24" />
+              <!-- Hand-drawn red crayon cross -->
+              <path class="mark-path mark-cross" stroke="var(--red)" stroke-width="5.5"
+                d="M 38 34 L 204 148 M 202 36 L 40 146" />
+            </svg>
+          </div>
+          <div class="frame-meta"><span>IMG_0${f.id}</span><span>${f.exif}</span></div>
+        </div>
+      `).join("");
+      updateAfStat();
+    }
+
+    function setAfMode(m) {
+      afMode = m;
+      document.getElementById("afPickMode").classList.toggle("active", m === "pick");
+      document.getElementById("afRejMode").classList.toggle("active", m === "reject");
+    }
+
+    function tapFrame(idx, forceMode) {
+      const m = forceMode || afMode;
+      const target = m === "pick" ? "picked" : "rejected";
+      FRAMES[idx].state = FRAMES[idx].state === target ? "" : target;
+      sfxCrayon();
+      renderContact();
+    }
+
+    function clearContact() {
+      FRAMES.forEach(f => f.state = "");
+      sfxPaperFlip();
+      renderContact();
+    }
+
+    function updateAfStat() {
+      const picked = FRAMES.filter(f => f.state === "picked").length;
+      const rej = FRAMES.filter(f => f.state === "rejected").length;
+      document.getElementById("afStat").textContent = `已留用 ${picked} / ${FRAMES.length}${rej ? " · 划掉 " + rej : ""}`;
+    }
+
+    // ===== 2. LIGHT DIFFUSION LASSO + REFRACTION SCAN =====
+    const ldStage = document.getElementById("ldStage");
+    const ldCanvas = document.getElementById("ldLassoCanvas");
+    const lctx = ldCanvas.getContext("2d");
+    let lassoPoints = [];
+    let ldDrawing = false;
+    let lastChalkSfx = 0;
+
+    function resizeLd() {
+      const r = ldStage.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      ldCanvas.width = r.width * dpr;
+      ldCanvas.height = r.height * dpr;
+      lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawLasso();
+    }
+    window.addEventListener("resize", resizeLd);
+
+    // Subtle 2.8 FPS chalk boil on lasso
+    let ldSeed = 1;
+    setInterval(() => {
+      ldSeed = (ldSeed % 7) + 1;
+      document.getElementById("ldTurb").setAttribute("seed", String(ldSeed));
+    }, 360);
+
+    function drawLasso() {
+      const r = ldStage.getBoundingClientRect();
+      lctx.clearRect(0, 0, r.width, r.height);
+      if (lassoPoints.length < 2) return;
+      lctx.save();
+      lctx.strokeStyle = "#f5eed8";
+      lctx.lineWidth = 3.2;
+      lctx.lineCap = "round";
+      lctx.lineJoin = "round";
+      lctx.setLineDash([10, 7]);
+      lctx.beginPath();
+      lassoPoints.forEach((p, i) => i === 0 ? lctx.moveTo(p.x, p.y) : lctx.lineTo(p.x, p.y));
+      if (!ldDrawing && lassoPoints.length > 4) lctx.closePath();
+      lctx.stroke();
+      lctx.restore();
+    }
+
+    // Pre-draw a welcoming default lasso around the right sunlit peak
+    function seedDefaultLasso() {
+      const r = ldStage.getBoundingClientRect();
+      lassoPoints = [];
+      const cx = r.width * 0.78, cy = r.height * 0.45, rx = r.width * 0.14, ry = r.height * 0.22;
+      for (let i = 0; i <= 28; i++) {
+        const a = (i / 28) * Math.PI * 2;
+        lassoPoints.push({ x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry });
+      }
+      drawLasso();
+    }
+
+    ldCanvas.addEventListener("pointerdown", e => {
+      ldCanvas.setPointerCapture(e.pointerId);
+      const r = ldStage.getBoundingClientRect();
+      ldDrawing = true;
+      lassoPoints = [{ x: e.clientX - r.left, y: e.clientY - r.top }];
+      sfxChalk();
+      drawLasso();
+    });
+    ldCanvas.addEventListener("pointermove", e => {
+      if (!ldDrawing) return;
+      const r = ldStage.getBoundingClientRect();
+      lassoPoints.push({ x: e.clientX - r.left, y: e.clientY - r.top });
+      drawLasso();
+      const now = performance.now();
+      if (now - lastChalkSfx > 170) { lastChalkSfx = now; sfxChalk(); }
+    });
+    ldCanvas.addEventListener("pointerup", () => {
+      ldDrawing = false;
+      drawLasso();
+      document.getElementById("ldStatus").textContent = "已画好粉笔选区 · 点「折射显影」揭开成片";
+    });
+
+    function clearLasso() {
+      lassoPoints = [];
+      drawLasso();
+      document.getElementById("ldStatus").textContent = "已清除选区 · 可重新拖动圈选";
+    }
+
+    let devRaf = null;
+    function runDevelop() {
+      cancelAnimationFrame(devRaf);
+      sfxPrismShimmer();
+      const after = document.getElementById("ldAfterLayer");
+      const beam = document.getElementById("ldScanBeam");
+      const start = performance.now();
+      const dur = 1100;
+      document.getElementById("ldStatus").textContent = "七色棱镜折射显影中…";
+
+      function tick(now) {
+        const t = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const pct = eased * 100;
+        after.style.clipPath = `inset(0 ${(100 - pct).toFixed(2)}% 0 0)`;
+        beam.style.left = `${(pct - 8).toFixed(2)}%`;
+        beam.style.opacity = t < 0.92 ? String(Math.sin(t * Math.PI) * 0.95) : "0";
+        if (t < 1) devRaf = requestAnimationFrame(tick);
+        else {
+          beam.style.opacity = "0";
+          document.getElementById("ldStatus").textContent = "显影完成 · 已保存为 v03 日照金山";
+        }
+      }
+      devRaf = requestAnimationFrame(tick);
+    }
+
+    function resetDevelop() {
+      cancelAnimationFrame(devRaf);
+      document.getElementById("ldAfterLayer").style.clipPath = "inset(0 100% 0 0)";
+      document.getElementById("ldScanBeam").style.opacity = "0";
+      document.getElementById("ldStatus").textContent = "已恢复至 v00 原片";
+      sfxPaperFlip();
+    }
+
+    // ===== 3. TRACKCRATE VINYL + CRAYON WAVEFORM + WARM AMBIENT SYNTH =====
+    const TRACKS = [
+      { title:"Aurora Drift",       artist:"Nordic Tape · YouTube",  dur:"03:24", sec:204, notes:[261.63, 329.63, 392.00, 493.88, 587.33] },
+      { title:"冬日松林与雾",       artist:"野原声景 · B 站",         dur:"04:11", sec:251, notes:[220.00, 261.63, 329.63, 392.00, 493.88] },
+      { title:"Midnight Prism Tape",artist:"Analog Room · Bandcamp", dur:"02:58", sec:178, notes:[293.66, 349.23, 440.00, 523.25, 659.25] }
+    ];
+    let activeTrack = 0;
+    let isPlaying = false;
+    let progress = 0.28;
+    let synthTimer = null;
+    let noteStep = 0;
+
+    // Deterministic hand-drawn waveform heights
+    const BARS = Array.from({ length: 64 }, (_, i) =>
+      0.24 + Math.abs(Math.sin(i * 0.42 + 0.7)) * 0.45 + Math.abs(Math.cos(i * 1.15)) * 0.28
+    );
+
+    const waveCanvas = document.getElementById("waveCanvas");
+    const wctx = waveCanvas.getContext("2d");
+
+    function renderTracks() {
+      document.getElementById("trackList").innerHTML = TRACKS.map((tr, idx) => `
+        <button class="track-row ${idx === activeTrack ? "active" : ""}" onclick="selectTrack(${idx})">
+          <div>
+            <div class="track-title">${tr.title}</div>
+            <div class="track-sub">${tr.artist}</div>
+          </div>
+          <span class="track-dur">${idx === activeTrack && isPlaying ? "● 播放中" : tr.dur}</span>
+        </button>
+      `).join("");
+      document.getElementById("sleeveLabel").textContent = TRACKS[activeTrack].title.toUpperCase().slice(0, 14);
+      document.getElementById("sleeveState").textContent = isPlaying ? "PLAYING · 33 RPM" : "CLICK TO PLAY";
+      document.getElementById("tcDur").textContent = TRACKS[activeTrack].dur;
+      updateTimeLabel();
+    }
+
+    function updateTimeLabel() {
+      const s = Math.floor(progress * TRACKS[activeTrack].sec);
+      const mm = String(Math.floor(s / 60)).padStart(2, "0");
+      const ss = String(s % 60).padStart(2, "0");
+      document.getElementById("tcTime").textContent = `${mm}:${ss}`;
+    }
+
+    function drawWave() {
+      const r = waveCanvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      waveCanvas.width = r.width * dpr;
+      waveCanvas.height = r.height * dpr;
+      wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      wctx.clearRect(0, 0, r.width, r.height);
+
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      const spec = isLight
+        ? ["#D92D20","#DF6410","#C48904","#1B9847","#0C92C2","#2558D4","#8C2ED1"]
+        : ["#FF3B30","#FF7A1A","#FFD21F","#38D96C","#1EC8FF","#3B7BFF","#B64CFF"];
+      const unplayed = isLight ? "rgba(28,29,34,0.22)" : "rgba(245,238,216,0.22)";
+
+      const step = r.width / BARS.length;
+      const mid = r.height / 2;
+      BARS.forEach((h, i) => {
+        const frac = i / BARS.length;
+        const played = frac <= progress;
+        const x = i * step + step * 0.5;
+        const bh = h * (r.height * 0.78);
+        wctx.save();
+        wctx.strokeStyle = played ? spec[Math.floor((frac * 7) % 7)] : unplayed;
+        wctx.lineWidth = played ? 3.8 : 1.8;
+        wctx.lineCap = "round";
+        const tilt = ((i % 3) - 1) * 0.7;
+        wctx.beginPath();
+        wctx.moveTo(x - tilt, mid - bh / 2);
+        wctx.lineTo(x + tilt, mid + bh / 2);
+        wctx.stroke();
+        wctx.restore();
+      });
+    }
+
+    function playAmbientPulse() {
+      const ctx = ensureAudio(); if (!ctx) return;
+      const notes = TRACKS[activeTrack].notes;
+      const freq = notes[noteStep % notes.length];
+      noteStep++;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const lp = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      lp.type = "lowpass";
+      lp.frequency.value = 920;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.045, now + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+      osc.connect(lp).connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.9);
+    }
+
+    function startSynthLoop() {
+      stopSynthLoop();
+      playAmbientPulse();
+      synthTimer = setInterval(() => {
+        if (!isPlaying) return;
+        progress = (progress + 0.006) % 1;
+        updateTimeLabel();
+        drawWave();
+        playAmbientPulse();
+      }, 650);
+    }
+
+    function stopSynthLoop() {
+      if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      document.getElementById("vinylStage").classList.toggle("playing", isPlaying);
+      if (isPlaying) {
+        sfxNeedleDrop();
+        startSynthLoop();
+      } else {
+        stopSynthLoop();
+      }
+      renderTracks();
+    }
+
+    function selectTrack(idx) {
+      const changed = activeTrack !== idx;
+      activeTrack = idx;
+      if (changed) { progress = 0.08; noteStep = 0; }
+      if (!isPlaying) togglePlay();
+      else { sfxNeedleDrop(); renderTracks(); drawWave(); }
+    }
+
+    waveCanvas.addEventListener("pointerdown", e => {
+      const r = waveCanvas.getBoundingClientRect();
+      progress = Math.max(0.01, Math.min(0.99, (e.clientX - r.left) / r.width));
+      sfxCrayon();
+      updateTimeLabel();
+      drawWave();
+    });
+
+    window.addEventListener("resize", drawWave);
+    renderContact();
+    renderTracks();
+    requestAnimationFrame(() => { resizeLd(); seedDefaultLasso(); drawWave(); });
+  </script>
+</body>
+</html>

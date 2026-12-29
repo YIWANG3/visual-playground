@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-mode="dark" data-accent="leica">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Experiment 03 · Swiss Darkroom（德味精密暗房风）</title>
+  <style>
+    :root {
+      --sans: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+      --mono: "SF Mono", Menlo, Monaco, ui-monospace, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html[data-mode="dark"] {
+      --bg: #0a0a0b;
+      --bg-bar: rgba(10, 10, 11, 0.88);
+      --plane: #121215;
+      --strong: #ffffff;
+      --ink: #dcdcd8;
+      --muted: #78787c;
+      --faint: #46464a;
+      --hair: rgba(255, 255, 255, 0.11);
+    }
+    html[data-mode="light"] {
+      --bg: #f4f4f1;
+      --bg-bar: rgba(244, 244, 241, 0.9);
+      --plane: #eaeae5;
+      --strong: #0a0a0b;
+      --ink: #1e1e20;
+      --muted: #6e6e72;
+      --faint: #a4a4a8;
+      --hair: rgba(10, 10, 11, 0.12);
+    }
+    html[data-accent="leica"] { --accent: #e02020; }
+    html[data-accent="kodak"] { --accent: #e5a00d; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14.5px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 240ms var(--ease), color 240ms var(--ease);
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-bar);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .topbar-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 20px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .links { display: flex; align-items: center; gap: 20px; }
+    .links a:hover, .links button:hover { color: var(--strong); }
+    .links button.active { color: var(--strong); }
+
+    .index-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    main {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 64px 32px 140px;
+    }
+
+    .grid-12 {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 32px;
+    }
+
+    .kicker {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    h1 {
+      margin-top: 20px;
+      font-size: clamp(38px, 5.4vw, 68px);
+      font-weight: 500;
+      line-height: 1.04;
+      letter-spacing: -0.04em;
+      color: var(--strong);
+    }
+    .hero-copy {
+      margin-top: 24px;
+      font-size: 15.5px;
+      color: var(--muted);
+      max-width: 520px;
+    }
+
+    /* Interactive Optical Exposure Instrument — zero illustrations, pure physics */
+    .instrument-wrap {
+      margin-top: 72px;
+    }
+    .viewfinder {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 21 / 9;
+      background: #141517;
+      overflow: hidden;
+      border-radius: 2px;
+    }
+    .vf-scene {
+      width: 100%;
+      height: 100%;
+      transition: filter 120ms linear;
+    }
+    /* Minimal Leica rangefinder framelines — functional instrument marks only */
+    .vf-reticle {
+      position: absolute;
+      inset: 14% 18%;
+      pointer-events: none;
+    }
+    .vf-reticle span {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+    }
+    .vf-reticle .tl { top: 0; left: 0; border-top: 1px solid rgba(255,255,255,0.55); border-left: 1px solid rgba(255,255,255,0.55); }
+    .vf-reticle .tr { top: 0; right: 0; border-top: 1px solid rgba(255,255,255,0.55); border-right: 1px solid rgba(255,255,255,0.55); }
+    .vf-reticle .bl { bottom: 0; left: 0; border-bottom: 1px solid rgba(255,255,255,0.55); border-left: 1px solid rgba(255,255,255,0.55); }
+    .vf-reticle .br { bottom: 0; right: 0; border-bottom: 1px solid rgba(255,255,255,0.55); border-right: 1px solid rgba(255,255,255,0.55); }
+    .vf-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.9;
+    }
+    .vf-readout {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.85);
+      letter-spacing: 0.08em;
+    }
+
+    /* Vernier Optical Dials */
+    .dial-strip {
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 48px;
+    }
+    .dial-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .dial-head strong { color: var(--strong); font-weight: 600; }
+    .vernier-ticks {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      height: 18px;
+      margin-bottom: 6px;
+    }
+    .vernier-ticks i {
+      width: 1px;
+      height: 7px;
+      background: var(--faint);
+      display: block;
+    }
+    .vernier-ticks i.maj { height: 14px; background: var(--muted); }
+    .vernier-ticks i.zero { height: 18px; width: 1.5px; background: var(--accent); }
+
+    .dial-range {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: ew-resize;
+    }
+
+    /* Swiss Specification Rows — zero cards, pure typographic matrix */
+    section.specs { padding-top: 120px; }
+    .spec-list {
+      margin-top: 40px;
+    }
+    .spec-row {
+      padding: 28px 0;
+      border-top: 1px solid var(--hair);
+      display: grid;
+      grid-template-columns: 90px 240px minmax(0, 1fr) 160px;
+      gap: 24px;
+      align-items: baseline;
+    }
+    .spec-row:last-child { border-bottom: 1px solid var(--hair); }
+    .spec-num {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+    }
+    .spec-name {
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--strong);
+    }
+    .spec-desc {
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+    .spec-code {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--faint);
+      text-align: right;
+    }
+
+    .matrix-3 {
+      margin-top: 96px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 44px;
+    }
+    .matrix-3 .tag {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--accent);
+      letter-spacing: 0.12em;
+    }
+    .matrix-3 h3 {
+      margin-top: 8px;
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--strong);
+    }
+    .matrix-3 p {
+      margin-top: 8px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 860px) {
+      .dial-strip, .matrix-3 { grid-template-columns: 1fr; }
+      .spec-row { grid-template-columns: 1fr; gap: 8px; }
+      .spec-code { text-align: left; }
+    }
+    @media (max-width: 560px) {
+      .topbar-inner, main { padding-left: 20px; padding-right: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="links">
+        <a href="../../index.html">← PLAYGROUND</a>
+        <span style="color:var(--strong)"><span class="index-dot"></span>03 · SWISS DARKROOM</span>
+      </div>
+      <div class="links">
+        <button id="ac-leica" class="active" onclick="setAccent('leica')">LEICA RED</button>
+        <span style="color:var(--faint)">/</span>
+        <button id="ac-kodak" onclick="setAccent('kodak')">KODAK AMBER</button>
+        <span style="color:var(--faint)">·</span>
+        <button id="md-dark" class="active" onclick="setMode('dark')">DARKROOM</button>
+        <span style="color:var(--faint)">/</span>
+        <button id="md-light" onclick="setMode('light')">BARYTA PAPER</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="kicker">EXPERIMENT 03 · OPTICAL INSTRUMENT · ZERO ILLUSTRATION</div>
+    <h1>精密暗房与光学刻度</h1>
+    <p class="hero-copy">
+      对照实验 03：走到「儿童粉笔手绘」的绝对反面。零插画、零装饰、纯黑白灰与唯一一个仪器红/琥珀色指示点——像一台 Leica M 或 Braun 音响，用极致的克制把舞台 100% 交给照片与声音。
+    </p>
+
+    <!-- Live Optical Rangefinder Exposure Instrument -->
+    <div class="instrument-wrap">
+      <div class="viewfinder">
+        <svg id="vfScene" class="vf-scene" viewBox="0 0 1200 514" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="bwSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#18191c" />
+              <stop offset="55%" stop-color="#6e7278" />
+              <stop offset="100%" stop-color="#c4c6c8" />
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="514" fill="url(#bwSky)" />
+          <!-- Distant sharp Alpine ridge -->
+          <polygon id="bgRidge" points="0,514 200,260 390,370 610,145 830,330 1010,185 1200,320 1200,514" fill="#2a2b2e" />
+          <polygon points="610,145 700,305 612,315" fill="#e6e7e9" opacity="0.82" />
+          <polygon points="1010,185 1090,310 1005,318" fill="#d0d2d6" opacity="0.65" />
+          <!-- Architectural minimalist foreground -->
+          <polygon points="0,514 290,355 620,440 940,360 1200,420 1200,514" fill="#111214" />
+          <rect x="572" y="295" width="56" height="219" fill="#09090b" />
+        </svg>
+
+        <div class="vf-reticle">
+          <span class="tl"></span><span class="tr"></span>
+          <span class="bl"></span><span class="br"></span>
+          <div class="vf-center"></div>
+        </div>
+
+        <div class="vf-readout">
+          <span id="vfMeta">28mm · f/2.8 · 1/250s · ISO 100</span>
+          <span id="vfEv">EV +0.0 · LINEAR RAW</span>
+        </div>
+      </div>
+
+      <div class="dial-strip">
+        <div>
+          <div class="dial-head"><span>EXPOSURE COMPENSATION</span><strong id="evLabel">+0.0 EV</strong></div>
+          <div class="vernier-ticks" id="ticksEv"></div>
+          <input class="dial-range" type="range" min="-2" max="2" step="0.1" value="0" oninput="updateOptics(this.value, null)" />
+        </div>
+        <div>
+          <div class="dial-head"><span>APERTURE / DEPTH OF FIELD</span><strong id="fLabel">f/2.8</strong></div>
+          <div class="vernier-ticks" id="ticksF"></div>
+          <input class="dial-range" type="range" min="0" max="7" step="1" value="2" oninput="updateOptics(null, this.value)" />
+        </div>
+      </div>
+    </div>
+
+    <section class="specs">
+      <div class="kicker">SYSTEM ARCHITECTURE · 01 — 03</div>
+      <div class="spec-list">
+        <div class="spec-row">
+          <span class="spec-num">01</span>
+          <span class="spec-name">AfterFrame</span>
+          <span class="spec-desc">本地光学归档与人物/宠物聚类。去卡片壳图库，只保留等宽帧号与单一留用指示点。</span>
+          <span class="spec-code">ARCHIVE · SPLIT</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-num">02</span>
+          <span class="spec-name">Light Diffusion</span>
+          <span class="spec-desc">无损 16-bit 线性光影显影。零干扰中灰/暗黑取景器，自然语言直接映射为本地调色参数。</span>
+          <span class="spec-code">DEVELOP · LOCAL</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-num">03</span>
+          <span class="spec-name">TrackCrate</span>
+          <span class="spec-desc">高精度音频检索与多平台收藏。极细声波标尺与精确时长对照，像一台广播级录音座。</span>
+          <span class="spec-code">AUDIO · INDEX</span>
+        </div>
+      </div>
+
+      <!-- Three-way Showdown Matrix -->
+      <div class="matrix-3">
+        <div>
+          <div class="tag">DIRECTION 01</div>
+          <h3>Chalk &amp; Prism（粉笔油画棒）</h3>
+          <p>最有记忆点与个人灵魂。手工童趣 + 折射光谱，在同质化的 AI 工具里辨识度最高。</p>
+        </div>
+        <div>
+          <div class="tag">DIRECTION 02</div>
+          <h3>Risograph（孔版三色叠印）</h3>
+          <p>最具独立艺术出版物气质。三色油墨套印错位非常适合官网、周报和实体周边延展。</p>
+        </div>
+        <div>
+          <div class="tag">DIRECTION 03</div>
+          <h3>Swiss Darkroom（精密暗房）</h3>
+          <p>最克制、最耐看、最像专业硬件工具。可与 01 混搭：App 内部偏 03 的精密安静，品牌与空态偏 01 的温暖手绘。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const F_STOPS = [1.4, 2.0, 2.8, 4.0, 5.6, 8.0, 11, 16];
+    let curEv = 0;
+    let curFIdx = 2;
+
+    function buildTicks(id, count, zeroIdx) {
+      const el = document.getElementById(id);
+      el.innerHTML = Array.from({ length: count }, (_, i) => {
+        const cls = i === zeroIdx ? "zero" : (i % 4 === 0 ? "maj" : "");
+        return `<i class="${cls}"></i>`;
+      }).join("");
+    }
+    buildTicks("ticksEv", 25, 12);
+    buildTicks("ticksF", 25, 8);
+
+    function updateOptics(evVal, fIdx) {
+      if (evVal !== null) curEv = parseFloat(evVal);
+      if (fIdx !== null) curFIdx = parseInt(fIdx, 10);
+
+      const fStop = F_STOPS[curFIdx];
+      const bright = Math.pow(2, curEv * 0.42);
+      const contrast = 1 + Math.max(0, curEv) * 0.08;
+      const blurPx = Math.max(0, (3 - curFIdx) * 1.15);
+
+      document.getElementById("vfScene").style.filter = `brightness(${bright.toFixed(2)}) contrast(${contrast.toFixed(2)})`;
+      document.getElementById("bgRidge").style.filter = blurPx > 0 ? `blur(${blurPx.toFixed(1)}px)` : "none";
+
+      const evStr = (curEv >= 0 ? "+" : "") + curEv.toFixed(1);
+      document.getElementById("evLabel").textContent = `${evStr} EV`;
+      document.getElementById("fLabel").textContent = `f/${fStop}`;
+      document.getElementById("vfMeta").textContent = `28mm · f/${fStop} · 1/250s · ISO 100`;
+      document.getElementById("vfEv").textContent = `EV ${evStr} · LINEAR RAW`;
+    }
+
+    function setMode(m) {
+      document.documentElement.setAttribute("data-mode", m);
+      document.getElementById("md-dark").classList.toggle("active", m === "dark");
+      document.getElementById("md-light").classList.toggle("active", m === "light");
+    }
+
+    function setAccent(a) {
+      document.documentElement.setAttribute("data-accent", a);
+      document.getElementById("ac-leica").classList.toggle("active", a === "leica");
+      document.getElementById("ac-kodak").classList.toggle("active", a === "kodak");
+    }
+  </script>
+</body>
+</html>

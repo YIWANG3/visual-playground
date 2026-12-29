@@ -12,6 +12,7 @@
     }
     html[data-theme="light"] {
       --bg: #f5f2e8;
+      --plane: #eeeadf;
       --ink-strong: #111215;
       --ink: #24252a;
       --ink-muted: #706d65;
@@ -19,6 +20,7 @@
     }
     html[data-theme="dark"] {
       --bg: #121214;
+      --plane: #17181c;
       --ink-strong: #ffffff;
       --ink: #f5eed8;
       --ink-muted: #9b978c;
@@ -39,9 +41,9 @@
     img { display: block; max-width: 100%; }
 
     .wrap {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
-      padding: 40px 32px 120px;
+      padding: 40px 32px 132px;
     }
 
     header {
@@ -72,7 +74,7 @@
 
     .intro {
       margin-top: 64px;
-      max-width: 660px;
+      max-width: 680px;
     }
     h1 {
       font-size: clamp(36px, 5vw, 54px);
@@ -87,8 +89,8 @@
       color: var(--ink-muted);
     }
 
+    .exp-section { margin-top: 104px; }
     .exp-header {
-      margin-top: 88px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -103,7 +105,7 @@
     .exp-icons { display: flex; gap: 6px; }
     .exp-icons img { width: 28px; height: 28px; object-fit: contain; }
     .exp-title h2 {
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 600;
       letter-spacing: -0.02em;
       color: var(--ink-strong);
@@ -116,37 +118,45 @@
 
     /* Borderless gallery index — zero cards, zero borders, zero pills */
     .grid {
-      margin-top: 48px;
+      margin-top: 44px;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: 48px;
       row-gap: 64px;
     }
-    .entry {
-      display: block;
-    }
+    .entry { display: block; }
     .entry-media {
       width: 100%;
       aspect-ratio: 16 / 10;
       overflow: hidden;
       border-radius: 6px;
+      position: relative;
     }
-    .entry-media img {
+    .entry-media img, .entry-media svg {
       width: 100%;
       height: 100%;
       object-fit: cover;
       transition: transform 360ms var(--ease);
     }
-    .entry:hover .entry-media img {
+    .entry:hover .entry-media img,
+    .entry:hover .entry-media svg {
       transform: scale(1.02);
     }
     .melt {
       -webkit-mask-image: radial-gradient(ellipse 95% 94% at 50% 50%, #000 80%, transparent 100%);
       mask-image: radial-gradient(ellipse 95% 94% at 50% 50%, #000 80%, transparent 100%);
     }
-    .entry h3 {
+    .entry-kicker {
       margin-top: 18px;
-      font-size: 18px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+    }
+    .entry h3 {
+      margin-top: 4px;
+      font-size: 19px;
       font-weight: 600;
       letter-spacing: -0.015em;
       color: var(--ink-strong);
@@ -161,33 +171,41 @@
       color: var(--ink-muted);
       font-weight: 400;
     }
-    .entry:hover h3 span {
-      opacity: 1;
-      transform: translateX(0);
-    }
+    .entry:hover h3 span { opacity: 1; transform: translateX(0); }
     .entry p {
       margin-top: 6px;
       font-size: 14px;
       color: var(--ink-muted);
-      max-width: 460px;
+      max-width: 480px;
     }
 
-    .files-row {
-      margin-top: 96px;
+    /* Quiet text archive row for secondary references */
+    .archive-row {
+      margin-top: 64px;
       display: flex;
       flex-wrap: wrap;
       gap: 28px;
-      font-family: var(--mono);
-      font-size: 12.5px;
+      font-size: 13.5px;
       color: var(--ink-muted);
     }
-    .files-row a:hover { color: var(--ink-strong); }
-
-    footer {
-      margin-top: 88px;
-      font-size: 13px;
+    .archive-row a:hover { color: var(--ink-strong); }
+    .archive-row .lbl {
+      font-family: var(--mono);
+      font-size: 12px;
       color: var(--ink-faint);
     }
+
+    footer {
+      margin-top: 96px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-faint);
+    }
+    footer a:hover { color: var(--ink-strong); }
 
     @media (max-width: 780px) {
       .wrap { padding: 28px 20px 88px; }
@@ -208,79 +226,136 @@
 
     <section class="intro">
       <h1>Visual Playground</h1>
-      <p>个人产品线的视觉设计实验场。去掉多余包装，直接看标志、色彩、双媒介插画与页面原型。</p>
+      <p>个人产品线（AfterFrame · Light Diffusion · TrackCrate）的视觉实验室。所有页面无框直出，涵盖物理光学互动、拟物微交互、实用封面工具，以及三套不同气质的设计对照实验。</p>
     </section>
 
-    <div class="exp-header">
-      <div class="exp-title">
-        <div class="exp-icons">
-          <img src="./experiments/chalk-prism/icons/AfterFrame/AfterFrame_512.png" alt="AfterFrame" />
-          <img src="./experiments/chalk-prism/icons/LightDiffusion/LightDiffusion_512.png" alt="Light Diffusion" />
-          <img src="./experiments/chalk-prism/icons/TrackCrate/TrackCrate_512.png" alt="TrackCrate" />
+    <!-- EXPERIMENT 01: CHALK & PRISM -->
+    <section class="exp-section">
+      <div class="exp-header">
+        <div class="exp-title">
+          <div class="exp-icons">
+            <img src="./experiments/chalk-prism/icons/AfterFrame/AfterFrame_512.png" alt="AfterFrame" />
+            <img src="./experiments/chalk-prism/icons/LightDiffusion/LightDiffusion_512.png" alt="Light Diffusion" />
+            <img src="./experiments/chalk-prism/icons/TrackCrate/TrackCrate_512.png" alt="TrackCrate" />
+          </div>
+          <h2>01 · Chalk &amp; Prism（黑板粉笔 × 厚涂油画棒）</h2>
         </div>
-        <h2>01 · Chalk &amp; Prism</h2>
+        <div class="exp-note">3 Marks · 24 × 2 Artworks · Interactive Labs</div>
       </div>
-      <div class="exp-note">3 Marks · 24 × 2 Illustrations · Dual Medium</div>
-    </div>
 
-    <div class="grid">
-      <a class="entry" href="./experiments/chalk-prism/prototypes/vi-monograph.html">
-        <div class="entry-media">
-          <img class="melt" data-art="01_hero_trilogy_wide.jpg" src="./experiments/chalk-prism/illustrations-light/01_hero_trilogy_wide.jpg" alt="VI Monograph" />
+      <div class="grid">
+        <a class="entry" href="./experiments/chalk-prism/prototypes/vi-monograph.html">
+          <div class="entry-media">
+            <img class="melt" data-art="01_hero_trilogy_wide.jpg" src="./experiments/chalk-prism/illustrations-light/01_hero_trilogy_wide.jpg" alt="VI Monograph" />
+          </div>
+          <div class="entry-kicker">VI Monograph</div>
+          <h3>无框极简 VI 画册总览 <span>→</span></h3>
+          <p>标志、双媒介拉帘、纯平色板、字阶、全套 24×2 插画灯箱与 GitHub / 社媒延展。</p>
+        </a>
+
+        <a class="entry" href="./experiments/chalk-prism/prototypes/prism-beam-lab.html">
+          <div class="entry-media">
+            <img class="melt" data-art="15_abstract_refraction_wide.jpg" src="./experiments/chalk-prism/illustrations-light/15_abstract_refraction_wide.jpg" alt="Prism Beam Lab" />
+          </div>
+          <div class="entry-kicker">Interactive Physics · 01</div>
+          <h3>物理互动实验室：折射显影 · 2 FPS 微抖 · 涂鸦 <span>→</span></h3>
+          <p>鼠标变白光穿透可拖动棱镜，七色光扇照到哪就在哪显影彩色；支持油画棒自由涂鸦与黑板擦。</p>
+        </a>
+
+        <a class="entry" href="./experiments/chalk-prism/prototypes/app-microinteractions.html">
+          <div class="entry-media">
+            <img class="melt" data-art="04_trackcrate_scene.jpg" src="./experiments/chalk-prism/illustrations-light/04_trackcrate_scene.jpg" alt="App Microinteractions" />
+          </div>
+          <div class="entry-kicker">Product Craft + Sonic Foley · 02</div>
+          <h3>三款 App 灵光微交互 &amp; 拟物声效 <span>→</span></h3>
+          <p>AfterFrame 暗房红蜡笔圈片、Light Diffusion 粉笔套索与折射显影扫描、TrackCrate 滑出旋转黑胶与实时合成 Foley 音效。</p>
+        </a>
+
+        <a class="entry" href="./experiments/chalk-prism/prototypes/media-materials.html">
+          <div class="entry-media" style="background:#103260">
+            <img src="./experiments/chalk-prism/illustrations/09_spot_lens_optics.jpg" alt="Cyanotype & Palette Print" style="mix-blend-mode:screen;filter:grayscale(1) contrast(1.25);object-fit:contain" />
+          </div>
+          <div class="entry-kicker">Physical Media · 03</div>
+          <h3>蓝晒青印法 &amp; 油画棒自动取色相纸 <span>→</span></h3>
+          <p>普鲁士蓝暗房蓝晒技术材质；拖入任意照片自动吸 5 主色抹成厚涂油画棒色卡，一键导出 1080×1440 相纸 PNG。</p>
+        </a>
+
+        <a class="entry" href="./experiments/chalk-prism/prototypes/poster-studio.html">
+          <div class="entry-media">
+            <img class="melt" data-art="02_light_diffusion_scene.jpg" src="./experiments/chalk-prism/illustrations-light/02_light_diffusion_scene.jpg" alt="Poster Studio" />
+          </div>
+          <div class="entry-kicker">Brand Tool · 04</div>
+          <h3>小红书 / 发版海报一键生成器 <span>→</span></h3>
+          <p>3:4 / 16:9 / 1:1 自由切换，素描纸 / 黑板 / 蓝晒纸任选，改字换图 10 秒导出同宇宙高清 PNG。</p>
+        </a>
+
+        <a class="entry" href="./experiments/chalk-prism/prototypes/quiet-ui-review.html">
+          <div class="entry-media">
+            <img class="melt" data-art="18_ui_import_dropzone.jpg" src="./experiments/chalk-prism/illustrations-light/18_ui_import_dropzone.jpg" alt="Quiet UI" style="object-fit:contain" />
+          </div>
+          <div class="entry-kicker">UI System · v1.2</div>
+          <h3>无框极简 App UI 案例对照 <span>→</span></h3>
+          <p>拿掉卡片框、描边和聊天气泡，靠 3% 微弱面差与留白让照片与内容直接成为主角。</p>
+        </a>
+      </div>
+
+      <div class="archive-row">
+        <span class="lbl">更多归档与工程文件</span>
+        <a href="./experiments/chalk-prism/prototypes/illustrations.html">24×2 插画灯箱 →</a>
+        <a href="./experiments/chalk-prism/prototypes/website.html">官网样板 →</a>
+        <a href="./experiments/chalk-prism/prototypes/brand-assets.html">社媒物料包 →</a>
+        <a href="./experiments/chalk-prism/prototypes/light-dark-compare.html">浅色专项实验室 →</a>
+        <a href="./experiments/chalk-prism/DESIGN_GUIDE.md">DESIGN_GUIDE.md</a>
+        <a href="./experiments/chalk-prism/tokens/ChalkPrismTokens.swift">Swift Tokens</a>
+        <a href="./experiments/chalk-prism/tokens/tokens.css">CSS Tokens</a>
+      </div>
+    </section>
+
+    <!-- EXPERIMENTS 02 & 03: CONTRAST DIRECTIONS -->
+    <section class="exp-section">
+      <div class="exp-header">
+        <div class="exp-title">
+          <h2>02 &amp; 03 · 反方向视觉对照实验</h2>
         </div>
-        <h3>VI 画册总览（无框极简版）<span>→</span></h3>
-        <p>标志、黑板 ↔ 素描纸双媒介拉帘、纯平色板、字阶、24 张双版插画与延展物料的干净呈现。</p>
-      </a>
+        <div class="exp-note">Side-by-side Aesthetic Showdown</div>
+      </div>
 
-      <a class="entry" href="./experiments/chalk-prism/prototypes/quiet-ui-review.html">
-        <div class="entry-media">
-          <img class="melt" data-art="18_ui_import_dropzone.jpg" src="./experiments/chalk-prism/illustrations-light/18_ui_import_dropzone.jpg" alt="Quiet UI" style="object-fit:contain" />
-        </div>
-        <h3>无框 App UI 案例（v1.2）<span>→</span></h3>
-        <p>Light Diffusion、AfterFrame、TrackCrate 去掉卡片框与聊天气泡后的界面重构对照。</p>
-      </a>
+      <div class="grid">
+        <a class="entry" href="./experiments/02-riso-overprint/index.html">
+          <div class="entry-media" style="background:#f6f3ec">
+            <svg viewBox="0 0 640 400">
+              <circle cx="240" cy="200" r="115" fill="#ffb511" style="mix-blend-mode:multiply" />
+              <circle cx="325" cy="185" r="115" fill="#ff48b0" style="mix-blend-mode:multiply" />
+              <circle cx="395" cy="220" r="115" fill="#0078bf" style="mix-blend-mode:multiply" />
+              <text x="36" y="362" fill="#0078bf" font-family="SF Mono, monospace" font-size="14" letter-spacing="2">02 · RISOGRAPH OVERPRINT</text>
+            </svg>
+          </div>
+          <div class="entry-kicker">Experiment 02 · Print Zine</div>
+          <h3>Riso 孔版三色叠印风 <span>→</span></h3>
+          <p>仅用荧光粉、群青蓝、向日葵黄三支油墨叠印混色，内置实时套印错位滑杆与单色滚筒开关。</p>
+        </a>
 
-      <a class="entry" href="./experiments/chalk-prism/prototypes/illustrations.html">
-        <div class="entry-media">
-          <img class="melt" data-art="15_abstract_refraction_wide.jpg" src="./experiments/chalk-prism/illustrations-light/15_abstract_refraction_wide.jpg" alt="Illustrations" />
-        </div>
-        <h3>24 × 2 概念插画灯箱库<span>→</span></h3>
-        <p>按宽幅、界面状态、竖版海报与纯抽象分类检索，一键切换深浅媒介全屏预览。</p>
-      </a>
+        <a class="entry" href="./experiments/03-swiss-darkroom/index.html">
+          <div class="entry-media" style="background:#0a0a0b">
+            <svg viewBox="0 0 640 400">
+              <rect width="640" height="400" fill="#0a0a0b" />
+              <rect x="110" y="76" width="420" height="220" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+              <line x1="320" y1="54" x2="320" y2="318" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+              <circle cx="320" cy="186" r="6" fill="#e02020" />
+              <text x="110" y="344" fill="#88888d" font-family="SF Mono, monospace" font-size="13" letter-spacing="2">03 · SWISS DARKROOM · f/2.8 · EV +0.0</text>
+            </svg>
+          </div>
+          <div class="entry-kicker">Experiment 03 · Optical Instrument</div>
+          <h3>德味精密暗房风 <span>→</span></h3>
+          <p>零插画、纯黑白与单一 Leica 红 / 柯达琥珀色刻度点，配可交互测距取景器与光圈 / EV 游标。</p>
+        </a>
+      </div>
+    </section>
 
-      <a class="entry" href="./experiments/chalk-prism/prototypes/website.html">
-        <div class="entry-media">
-          <img class="melt" data-art="02_light_diffusion_scene.jpg" src="./experiments/chalk-prism/illustrations-light/02_light_diffusion_scene.jpg" alt="Website Sample" />
-        </div>
-        <h3>官网杂志画廊样板<span>→</span></h3>
-        <p>单页产品官网排版测试，包含中英切换、抽象主视觉切换与竖版海报压字示例。</p>
-      </a>
-
-      <a class="entry" href="./experiments/chalk-prism/prototypes/brand-assets.html">
-        <div class="entry-media">
-          <img src="./experiments/chalk-prism/brand-assets/github-repo-light-diffusion.png" alt="Brand Assets" />
-        </div>
-        <h3>GitHub 与社媒宣传包<span>→</span></h3>
-        <p>明暗双版 GitHub 主页头图、三仓库 OG 封面、小红书竖图与 VI 总板。</p>
-      </a>
-
-      <a class="entry" href="./experiments/chalk-prism/prototypes/light-dark-compare.html">
-        <div class="entry-media">
-          <img class="melt" data-art="19_ui_ai_thinking_spark.jpg" src="./experiments/chalk-prism/illustrations-light/19_ui_ai_thinking_spark.jpg" alt="Light Dark Lab" style="object-fit:contain" />
-        </div>
-        <h3>浅色双媒介对比实验室<span>→</span></h3>
-        <p>浅色背景专项研究：素描纸媒介规范、中性灰修图井与深浅 AA 对比测试。</p>
-      </a>
-    </div>
-
-    <div class="files-row">
-      <a href="./experiments/chalk-prism/DESIGN_GUIDE.md">DESIGN_GUIDE.md</a>
-      <a href="./experiments/chalk-prism/tokens/ChalkPrismTokens.swift">ChalkPrismTokens.swift</a>
-      <a href="./experiments/chalk-prism/tokens/tokens.css">tokens.css</a>
-      <a href="./experiments/chalk-prism/scripts/dark_to_sketchbook.swift">dark_to_sketchbook.swift</a>
-    </div>
-
-    <footer>新方向实验可直接建在 experiments/&lt;style&gt;/ 下，互不干扰。</footer>
+    <footer>
+      <span>visual-playground · 3 independent directions</span>
+      <a href="./README.md">README.md</a>
+    </footer>
   </div>
 
   <script>

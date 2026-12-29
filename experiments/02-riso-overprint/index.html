@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Experiment 02 · Risograph Overprint（孔版叠印风）</title>
+  <style>
+    :root {
+      --paper: #f6f3ec;
+      --ink: #1b2236;
+      --muted: #686a73;
+      --pink: #ff48b0;
+      --blue: #0078bf;
+      --yellow: #ffb511;
+      --dx: 3px;
+      --dy: 2px;
+      --op-pink: 1;
+      --op-blue: 1;
+      --op-yellow: 1;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+      --mono: "SF Mono", Menlo, Monaco, ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      /* Subtle uncoated newsprint stipple */
+      background-image: radial-gradient(rgba(27, 34, 54, 0.045) 1px, transparent 0);
+      background-size: 16px 16px;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(246, 243, 236, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .links { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+    .links a:hover, .links button:hover { color: var(--ink); }
+
+    .plate-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      opacity: 1;
+      transition: opacity 160ms;
+    }
+    .plate-btn.off { opacity: 0.3; text-decoration: line-through; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    .reg-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .reg-ctrl input { width: 96px; accent-color: var(--blue); cursor: pointer; }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 56px 32px 140px;
+    }
+
+    .kicker {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+
+    /* Riso misregistered headline */
+    .riso-title {
+      position: relative;
+      margin-top: 16px;
+      font-size: clamp(42px, 6.4vw, 76px);
+      font-weight: 800;
+      line-height: 1.04;
+      letter-spacing: -0.04em;
+    }
+    .riso-title .p-blue {
+      color: var(--blue);
+      opacity: var(--op-blue);
+      display: block;
+    }
+    .riso-title .p-pink {
+      position: absolute;
+      inset: 0;
+      color: var(--pink);
+      opacity: calc(var(--op-pink) * 0.78);
+      mix-blend-mode: multiply;
+      transform: translate(var(--dx), var(--dy));
+      pointer-events: none;
+    }
+    .riso-title .p-yellow {
+      position: absolute;
+      inset: 0;
+      color: var(--yellow);
+      opacity: calc(var(--op-yellow) * 0.6);
+      mix-blend-mode: multiply;
+      transform: translate(calc(var(--dx) * -0.7), calc(var(--dy) * -0.8));
+      pointer-events: none;
+    }
+
+    .lead {
+      margin-top: 24px;
+      max-width: 600px;
+      font-size: 16px;
+      color: var(--muted);
+    }
+
+    /* True multiply ink plates in SVG */
+    .plate-pink   { mix-blend-mode: multiply; opacity: var(--op-pink);   transform: translate(var(--dx), var(--dy)); transition: opacity 200ms; }
+    .plate-blue   { mix-blend-mode: multiply; opacity: var(--op-blue);   transform: translate(calc(var(--dx) * -0.6), 0px); transition: opacity 200ms; }
+    .plate-yellow { mix-blend-mode: multiply; opacity: var(--op-yellow); transform: translate(0px, calc(var(--dy) * -1.1)); transition: opacity 200ms; }
+
+    .hero-spread {
+      margin-top: 56px;
+    }
+    .hero-spread svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    section { padding-top: 120px; }
+    h2 {
+      margin-top: 10px;
+      font-size: clamp(26px, 3.4vw, 38px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    /* 3-Ink Multiply Mixing Bar (zero boxes!) */
+    .mix-row {
+      margin-top: 48px;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .mix-chip {
+      height: 112px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 4px;
+    }
+    .mix-chip .ink-a, .mix-chip .ink-b {
+      position: absolute;
+      inset: 0;
+      mix-blend-mode: multiply;
+    }
+    .mix-name {
+      margin-top: 12px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .mix-code {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* 3 Risograph Zine Posters for the Trilogy — bare on paper */
+    .zine-grid {
+      margin-top: 56px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 48px;
+    }
+    .zine-item svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .zine-item h3 {
+      margin-top: 20px;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .zine-item p {
+      margin-top: 6px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .compare-note {
+      margin-top: 112px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 48px;
+    }
+    .compare-note h3 { font-size: 17px; font-weight: 700; color: var(--ink); }
+    .compare-note p { margin-top: 8px; font-size: 14px; color: var(--muted); }
+
+    @media (max-width: 860px) {
+      .mix-row { grid-template-columns: repeat(3, 1fr); }
+      .zine-grid, .compare-note { grid-template-columns: 1fr; gap: 40px; }
+    }
+    @media (max-width: 560px) {
+      .topbar-inner, main { padding-left: 20px; padding-right: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="links">
+        <a href="../../index.html">← playground</a>
+        <strong style="color:var(--ink)">02 · Risograph Overprint</strong>
+      </div>
+
+      <div class="links">
+        <button id="pl-pink" class="plate-btn" onclick="togglePlate('pink')"><span class="dot" style="background:var(--pink)"></span>荧光粉版</button>
+        <button id="pl-blue" class="plate-btn" onclick="togglePlate('blue')"><span class="dot" style="background:var(--blue)"></span>群青蓝版</button>
+        <button id="pl-yellow" class="plate-btn" onclick="togglePlate('yellow')"><span class="dot" style="background:var(--yellow)"></span>向日葵黄版</button>
+      </div>
+
+      <label class="reg-ctrl">
+        <span>套印错位</span>
+        <input type="range" min="0" max="10" step="0.5" value="3" oninput="setOffset(this.value)" />
+        <span id="regVal">3.0px</span>
+      </label>
+    </div>
+  </header>
+
+  <main>
+    <div class="kicker">EXPERIMENT 02 · 3 SPOT INKS · MULTIPLY OVERPRINT</div>
+    <div class="riso-title">
+      <span class="p-blue">三支专色油墨<br />印出整个光谱</span>
+      <span class="p-pink" aria-hidden="true">三支专色油墨<br />印出整个光谱</span>
+      <span class="p-yellow" aria-hidden="true">三支专色油墨<br />印出整个光谱</span>
+    </div>
+    <p class="lead">
+      对照实验 02：放弃七支厚涂油画棒，改用独立艺术印刷的 **Risograph 孔版叠印**。全站只用荧光粉、群青蓝、向日葵黄三套油墨滚筒，靠 `multiply` 叠印自然混出紫、绿、珊瑚橘。拖动右上角「套印错位」或开关单色滚筒，实时感受纸面印刷错位的魅力。
+    </p>
+
+    <!-- Giant Risograph Prism Overprint Spread -->
+    <div class="hero-spread">
+      <svg viewBox="0 0 1080 460">
+        <defs>
+          <pattern id="dotsBlue" width="8" height="8" patternUnits="userSpaceOnUse">
+            <circle cx="3" cy="3" r="1.7" fill="#0078bf" />
+          </pattern>
+          <pattern id="dotsPink" width="8" height="8" patternUnits="userSpaceOnUse">
+            <circle cx="5" cy="5" r="1.7" fill="#ff48b0" />
+          </pattern>
+          <pattern id="dotsYellow" width="10" height="10" patternUnits="userSpaceOnUse">
+            <circle cx="4" cy="4" r="2" fill="#ffb511" />
+          </pattern>
+        </defs>
+
+        <!-- Yellow Plate -->
+        <g class="plate-yellow">
+          <circle cx="240" cy="230" r="138" fill="url(#dotsYellow)" />
+          <polygon points="480,104 590,320 370,320" fill="#ffb511" opacity="0.88" />
+          <polygon points="535,195 1040,50 1040,175 555,235" fill="#ffb511" />
+          <polygon points="560,245 1040,220 1040,340 572,275" fill="url(#dotsYellow)" />
+        </g>
+
+        <!-- Pink Plate -->
+        <g class="plate-pink">
+          <rect x="40" y="218" width="380" height="22" fill="#ff48b0" />
+          <polygon points="480,104 590,320 370,320" fill="none" stroke="#ff48b0" stroke-width="10" />
+          <polygon points="540,185 1040,25 1040,130 552,215" fill="#ff48b0" />
+          <polygon points="558,240 1040,295 1040,425 574,280" fill="url(#dotsPink)" />
+          <circle cx="426" cy="229" r="24" fill="#ff48b0" />
+        </g>
+
+        <!-- Blue Plate -->
+        <g class="plate-blue">
+          <line x1="40" y1="229" x2="424" y2="229" stroke="#0078bf" stroke-width="6" />
+          <polygon points="480,104 590,320 370,320" fill="url(#dotsBlue)" />
+          <polygon points="552,218 1040,135 1040,275 568,262" fill="#0078bf" />
+          <polygon points="568,262 1040,320 1040,440 580,298" fill="#0078bf" opacity="0.88" />
+          <text x="42" y="180" fill="#0078bf" font-family="SF Mono, monospace" font-size="13" letter-spacing="2">PLATE A+B+C · OVERPRINT</text>
+          <text x="42" y="388" fill="#0078bf" font-family="SF Mono, monospace" font-size="13" letter-spacing="2">FLUORESCENT PINK × MEDIUM BLUE × SUNFLOWER</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- 3 Ink -> 6 Colors Overprint Proof -->
+    <section>
+      <div class="kicker">01 · INK OVERPRINT PROOF</div>
+      <h2>只印 3 块版，自动叠出 6 种独立出版色彩</h2>
+      <div class="mix-row">
+        <div>
+          <div class="mix-chip"><div class="ink-a" style="background:var(--pink)"></div></div>
+          <div class="mix-name">荧光粉</div><div class="mix-code">FLUOR PINK</div>
+        </div>
+        <div>
+          <div class="mix-chip"><div class="ink-a" style="background:var(--blue)"></div></div>
+          <div class="mix-name">群青蓝</div><div class="mix-code">MEDIUM BLUE</div>
+        </div>
+        <div>
+          <div class="mix-chip"><div class="ink-a" style="background:var(--yellow)"></div></div>
+          <div class="mix-name">向日葵黄</div><div class="mix-code">SUNFLOWER</div>
+        </div>
+        <div>
+          <div class="mix-chip"><div class="ink-a" style="background:var(--pink)"></div><div class="ink-b" style="background:var(--blue)"></div></div>
+          <div class="mix-name">叠印紫罗兰</div><div class="mix-code">PINK × BLUE</div>
+        </div>
+        <div>
+          <div class="mix-chip"><div class="ink-a" style="background:var(--pink)"></div><div class="ink-b" style="background:var(--yellow)"></div></div>
+          <div class="mix-name">叠印珊瑚橘</div><div class="mix-code">PINK × YELLOW</div>
+        </div>
+        <div>
+          <div class="mix-chip"><div class="ink-a" style="background:var(--blue)"></div><div class="ink-b" style="background:var(--yellow)"></div></div>
+          <div class="mix-name">叠印森林绿</div><div class="mix-code">BLUE × YELLOW</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Trilogy Posters in Riso -->
+    <section>
+      <div class="kicker">02 · TRILOGY IN RISOGRAPH</div>
+      <h2>三款 App 换上孔版印刷语言</h2>
+      <div class="zine-grid">
+        <div class="zine-item">
+          <svg viewBox="0 0 320 380">
+            <g class="plate-yellow"><rect x="28" y="28" width="264" height="320" fill="#ffb511" opacity="0.7" /></g>
+            <g class="plate-pink"><rect x="52" y="54" width="216" height="200" fill="#ff48b0" /><circle cx="224" cy="108" r="28" fill="#f6f3ec" /></g>
+            <g class="plate-blue"><rect x="52" y="54" width="216" height="200" fill="none" stroke="#0078bf" stroke-width="6" /><polygon points="52,254 132,144 196,210 236,162 268,254" fill="#0078bf" /><text x="52" y="308" fill="#0078bf" font-family="SF Mono, monospace" font-size="14" font-weight="700">AFTERFRAME / 01</text></g>
+          </svg>
+          <h3>AfterFrame</h3>
+          <p>荧光粉与向日葵黄叠出暖橘拍立得，群青蓝勾勒山影与 EXIF 编码。</p>
+        </div>
+
+        <div class="zine-item">
+          <svg viewBox="0 0 320 380">
+            <g class="plate-yellow"><polygon points="160,82 246,246 74,246" fill="#ffb511" /><polygon points="186,158 310,92 310,198 200,198" fill="#ffb511" /></g>
+            <g class="plate-pink"><polygon points="182,150 310,60 310,140 194,180" fill="#ff48b0" /><rect x="12" y="176" width="110" height="14" fill="#ff48b0" /></g>
+            <g class="plate-blue"><polygon points="160,82 246,246 74,246" fill="none" stroke="#0078bf" stroke-width="6" /><polygon points="196,192 310,178 310,280 214,220" fill="#0078bf" /><text x="28" y="308" fill="#0078bf" font-family="SF Mono, monospace" font-size="14" font-weight="700">LIGHT DIFFUSION / 02</text></g>
+          </svg>
+          <h3>Light Diffusion</h3>
+          <p>棱镜几何感更利落，三色网点叠印出暗房光栅般的独立艺术海报质感。</p>
+        </div>
+
+        <div class="zine-item">
+          <svg viewBox="0 0 320 380">
+            <g class="plate-yellow"><circle cx="198" cy="166" r="96" fill="#ffb511" /></g>
+            <g class="plate-pink"><circle cx="198" cy="166" r="76" fill="none" stroke="#ff48b0" stroke-width="24" /></g>
+            <g class="plate-blue"><circle cx="198" cy="166" r="44" fill="none" stroke="#0078bf" stroke-width="18" /><rect x="26" y="64" width="166" height="204" fill="#0078bf" opacity="0.92" /><circle cx="109" cy="166" r="24" fill="#f6f3ec" /><text x="28" y="308" fill="#0078bf" font-family="SF Mono, monospace" font-size="14" font-weight="700">TRACKCRATE / 03</text></g>
+          </svg>
+          <h3>TrackCrate</h3>
+          <p>硬朗的孔版唱片封套配叠印黑胶，像独立唱片厂牌限量发行的实体单曲。</p>
+        </div>
+      </div>
+
+      <div class="compare-note">
+        <div>
+          <h3>什么时候选 01 · Chalk &amp; Prism？</h3>
+          <p>想要更强的「人味、温暖、手作童趣、亲切感」，并且适合大面积暗房深色黑板工作流。</p>
+        </div>
+        <div>
+          <h3>什么时候选 02 · Risograph？</h3>
+          <p>想要更强的「独立出版物、印刷设计感、年轻潮牌艺术气息」，尤其适合浅色大排版官网和海报印刷。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const plates = { pink: true, blue: true, yellow: true };
+    function togglePlate(p) {
+      plates[p] = !plates[p];
+      document.documentElement.style.setProperty("--op-" + p, plates[p] ? "1" : "0");
+      document.getElementById("pl-" + p).classList.toggle("off", !plates[p]);
+    }
+    function setOffset(val) {
+      const n = parseFloat(val);
+      document.documentElement.style.setProperty("--dx", n + "px");
+      document.documentElement.style.setProperty("--dy", (n * 0.68).toFixed(2) + "px");
+      document.getElementById("regVal").textContent = n.toFixed(1) + "px";
+    }
+  </script>
+</body>
+</html>
