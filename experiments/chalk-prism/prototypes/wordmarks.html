@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>手绘品牌字标与锁版 · Chalk &amp; Prism Wordmarks</title>
+  <title>手绘品牌字标多版对照 · Chalk &amp; Prism Wordmarks (V1–V4)</title>
   <link rel="icon" type="image/png" href="../icons/LightDiffusion/LightDiffusion_512.png" />
   <style>
     :root {
@@ -13,36 +13,33 @@
     }
     html[data-medium="dark"] {
       --bg: #121214;
-      --bg-bar: rgba(18, 18, 20, 0.86);
+      --bg-bar: rgba(18, 18, 20, 0.88);
       --plane: #17181c;
       --strong: #ffffff;
       --ink: #f5eed8;
       --muted: #9a968b;
       --faint: #66625a;
-      --cta-bg: #f5eed8;
-      --cta-ink: #121214;
+      --wash: rgba(245, 238, 216, 0.06);
     }
     html[data-medium="light"] {
       --bg: #f5f2e8;
-      --bg-bar: rgba(245, 242, 232, 0.88);
+      --bg-bar: rgba(245, 242, 232, 0.9);
       --plane: #eeeadf;
       --strong: #111215;
       --ink: #24252a;
       --muted: #6e6b63;
       --faint: #9b978d;
-      --cta-bg: #1c1d22;
-      --cta-ink: #f5eed8;
+      --wash: rgba(28, 29, 34, 0.055);
     }
     html[data-medium="cyanotype"] {
       --bg: #103260;
-      --bg-bar: rgba(16, 50, 96, 0.88);
+      --bg-bar: rgba(16, 50, 96, 0.9);
       --plane: #153b70;
       --strong: #ffffff;
       --ink: #eef4ff;
       --muted: #9ebce6;
       --faint: #6c91c6;
-      --cta-bg: #eef4ff;
-      --cta-ink: #103260;
+      --wash: rgba(238, 244, 255, 0.08);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -70,7 +67,7 @@
       -webkit-backdrop-filter: blur(18px);
     }
     .topbar-inner {
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 0 auto;
       padding: 20px 32px;
       display: flex;
@@ -81,7 +78,7 @@
       font-size: 13px;
       color: var(--muted);
     }
-    .links { display: flex; align-items: center; gap: 20px; }
+    .links { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
     .links a:hover, .links button:hover { color: var(--strong); }
     .links button.active {
       color: var(--strong);
@@ -91,7 +88,7 @@
     }
 
     main {
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 0 auto;
       padding: 56px 32px 140px;
     }
@@ -112,7 +109,7 @@
       color: var(--strong);
     }
     h2 {
-      margin-top: 12px;
+      margin-top: 10px;
       font-size: clamp(24px, 3vw, 34px);
       font-weight: 600;
       letter-spacing: -0.025em;
@@ -120,59 +117,94 @@
     }
     .lead {
       margin-top: 16px;
-      max-width: 600px;
+      max-width: 640px;
       font-size: 15.5px;
       color: var(--muted);
     }
 
-    section { padding-top: 112px; }
+    section { padding-top: 116px; }
     section.first { padding-top: 0; }
 
-    /* 1. Large Standalone Wordmarks */
-    .wm-stack {
-      margin-top: 64px;
-      display: flex;
-      flex-direction: column;
-      gap: 72px;
+    /* 4-Family Side-by-Side Matrix */
+    .family-block {
+      margin-top: 84px;
     }
-    .wm-row {
+    .family-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+    .family-title {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--strong);
+    }
+    .family-sub {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .family-use {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--strong);
+      text-decoration: underline;
+      text-underline-offset: 5px;
+    }
+
+    .tri-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 260px;
-      gap: 48px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 44px;
       align-items: center;
     }
-    .wm-row .wm-img {
-      height: clamp(78px, 11vw, 128px);
+    .wm-cell {
+      padding: 20px 14px;
+      border-radius: 10px;
+      transition: background-color 180ms;
+      cursor: pointer;
+    }
+    .wm-cell:hover, .wm-cell.picked { background: var(--wash); }
+    .wm-stage {
+      height: 116px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+    .wm-stage img.wm-img {
+      max-height: 92px;
+      max-width: 100%;
       width: auto;
       object-fit: contain;
     }
-    .wm-info {
-      font-size: 13.5px;
-      color: var(--muted);
-    }
-    .wm-info strong {
-      display: block;
-      color: var(--strong);
-      font-size: 15px;
-      font-weight: 600;
-    }
-    .wm-dl {
-      margin-top: 10px;
+    .wm-foot {
+      margin-top: 14px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
+      justify-content: space-between;
+      align-items: baseline;
       font-family: var(--mono);
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--faint);
     }
-    .wm-dl a:hover { color: var(--strong); text-decoration: underline; text-underline-offset: 4px; }
+    .wm-foot a:hover { color: var(--strong); }
+    .wm-cell.picked .pick-tag { color: var(--strong); font-weight: 600; }
 
-    /* 2. Icon + Wordmark Horizontal & Stacked Lockups */
+    /* Interactive Live Lockup & Photo Overlay Tester */
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+    }
     .lockup-horiz {
-      margin-top: 56px;
+      margin-top: 52px;
       display: flex;
       flex-direction: column;
-      gap: 44px;
+      gap: 40px;
     }
     .lh-item {
       display: flex;
@@ -187,31 +219,23 @@
       gap: 22px;
     }
     .lh-pair img.ico { width: 72px; height: 72px; object-fit: contain; }
-    .lh-pair img.wm-img { height: 64px; width: auto; object-fit: contain; }
-    .lh-spec {
+    .lh-pair img.wm-img { height: 64px; width: auto; max-width: 64vw; object-fit: contain; }
+    .lh-ver {
+      display: inline-flex;
+      gap: 14px;
       font-family: var(--mono);
       font-size: 12px;
       color: var(--faint);
     }
-
-    .lockup-vert {
-      margin-top: 72px;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 48px;
-      text-align: center;
+    .lh-ver button:hover { color: var(--strong); }
+    .lh-ver button.active {
+      color: var(--strong);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 4px;
     }
-    .lv-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-    }
-    .lv-item img.ico { width: 96px; height: 96px; object-fit: contain; }
-    .lv-item img.wm-img { height: 52px; width: auto; object-fit: contain; }
-    .lv-item span { font-size: 13px; color: var(--muted); }
 
-    /* 3. Transparent Overlay over Real Photographs */
+    /* Overlay over real photography */
     .photo-grid {
       margin-top: 48px;
       display: grid;
@@ -224,16 +248,12 @@
       border-radius: 6px;
       overflow: hidden;
     }
-    .photo-card img.bg {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .photo-card img.bg { width: 100%; height: 100%; object-fit: cover; }
     .photo-card::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(14,15,18,0.08) 30%, rgba(14,15,18,0.62) 100%);
+      background: linear-gradient(180deg, rgba(14,15,18,0.06) 35%, rgba(14,15,18,0.62) 100%);
       pointer-events: none;
     }
     .photo-card img.wm-over {
@@ -243,13 +263,12 @@
       height: 44px;
       width: auto;
       z-index: 2;
-      filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.35));
+      filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.38));
     }
 
-    /* 4. Copyable GitHub Adaptive README Snippet */
     .code-block {
-      margin-top: 32px;
-      padding: 24px 28px;
+      margin-top: 28px;
+      padding: 22px 26px;
       border-radius: 8px;
       background: var(--plane);
       font-family: var(--mono);
@@ -268,8 +287,8 @@
       text-underline-offset: 5px;
     }
 
-    @media (max-width: 820px) {
-      .wm-row, .lockup-vert, .photo-grid { grid-template-columns: 1fr; gap: 36px; }
+    @media (max-width: 860px) {
+      .tri-grid, .photo-grid { grid-template-columns: 1fr; gap: 28px; }
     }
     @media (max-width: 560px) {
       .topbar-inner, main { padding-left: 20px; padding-right: 20px; }
@@ -290,7 +309,14 @@
     <div class="topbar-inner">
       <div class="links">
         <a href="../../../index.html">← playground</a>
-        <span style="color:var(--strong);font-weight:600">手绘品牌字标 · Wordmarks</span>
+        <span style="color:var(--strong);font-weight:600">手绘字标选型 · 4 套 × 3 产品</span>
+      </div>
+      <div class="links">
+        <a href="#v1">V1 经典粉笔</a>
+        <a href="#v2">V2 胖蜡笔大写</a>
+        <a href="#v3">V3 撞色折射</a>
+        <a href="#v4">V4 签名手写</a>
+        <a href="#lockups">锁版搭配</a>
       </div>
       <div class="links">
         <button id="boilBtn" onclick="toggleBoil()">2 FPS 微抖：关</button>
@@ -306,139 +332,197 @@
 
   <main>
     <section class="first">
-      <div class="kicker">TYPOGRAPHY · HAND-LETTERED WORDMARKS</div>
-      <h1>三个产品名，同一支粉笔写就</h1>
-      <p class="lead">告别冰冷的系统默认字体。三款产品字标全部采用和图标同源的儿童手绘粗粉笔与一点厚涂油画棒点缀，均已提取透明底深/浅双版 PNG，可直接落位在黑板、素描纸、蓝晒或真实照片上。</p>
+      <div class="kicker">WORDMARK EXPLORATION · 12 HAND-LETTERED VARIATIONS</div>
+      <h1>四套手绘气质，同屏横向挑字标</h1>
+      <p class="lead">为 `AfterFrame`、`Light Diffusion`、`TrackCrate` 做了 4 套完全不同笔触和构思的手绘字标（共 12 款，全部提取了透明底深/浅 PNG）。点击任意字标即可把它设为下方「图标锁版 &amp; 照片水印」的实时预览版本。</p>
 
-      <div class="wm-stack">
-        <div class="wm-row">
-          <img class="wm-img" data-wm="AfterFrame" src="../wordmarks/AfterFrame/wordmark-dark.png" alt="AfterFrame" />
-          <div class="wm-info">
-            <strong>AfterFrame</strong>
-            <div>暖橘与明黄油画棒取景角框 + 右上暖白星芒。</div>
-            <div class="wm-dl">
-              <a href="../wordmarks/AfterFrame/wordmark-dark.png" download="AfterFrame-wordmark-dark.png">↓ 透明深色版</a>
-              <a href="../wordmarks/AfterFrame/wordmark-light.png" download="AfterFrame-wordmark-light.png">↓ 透明浅色版</a>
-            </div>
+      <!-- V1 -->
+      <div class="family-block" id="v1">
+        <div class="family-head">
+          <div>
+            <div class="family-title">V1 · 经典儿童粉笔体（Classic Chalk）</div>
+            <div class="family-sub">圆润亲切的大小写粉笔手写 + 轻量油画棒角框 / 折射弧 / 声波点缀，最耐看百搭。</div>
           </div>
+          <button class="family-use" onclick="applyFamily('v1')">全套应用到下方锁版 ↓</button>
         </div>
+        <div class="tri-grid" id="grid-v1"></div>
+      </div>
 
-        <div class="wm-row">
-          <img class="wm-img" data-wm="LightDiffusion" src="../wordmarks/LightDiffusion/wordmark-dark.png" alt="Light Diffusion" />
-          <div class="wm-info">
-            <strong>Light Diffusion</strong>
-            <div>字母 i 的圆点化作暖白折射星芒，下方扫过一笔七色棱镜油画棒。</div>
-            <div class="wm-dl">
-              <a href="../wordmarks/LightDiffusion/wordmark-dark.png" download="LightDiffusion-wordmark-dark.png">↓ 透明深色版</a>
-              <a href="../wordmarks/LightDiffusion/wordmark-light.png" download="LightDiffusion-wordmark-light.png">↓ 透明浅色版</a>
-            </div>
+      <!-- V2 -->
+      <div class="family-block" id="v2">
+        <div class="family-head">
+          <div>
+            <div class="family-title">V2 · 歪扭胖蜡笔大写体（Chunky Crayon Caps）</div>
+            <div class="family-sub">全大写超粗胖粉笔跳跃字形，把拍立得框、小三角棱镜、彩虹黑胶箱直接藏进单词结构里。</div>
           </div>
+          <button class="family-use" onclick="applyFamily('v2')">全套应用到下方锁版 ↓</button>
         </div>
+        <div class="tri-grid" id="grid-v2"></div>
+      </div>
 
-        <div class="wm-row">
-          <img class="wm-img" data-wm="TrackCrate" src="../wordmarks/TrackCrate/wordmark-dark.png" alt="TrackCrate" />
-          <div class="wm-info">
-            <strong>TrackCrate</strong>
-            <div>紫罗兰、天青与暖橘三道律动油画棒声波托底，呼应彩虹黑胶。</div>
-            <div class="wm-dl">
-              <a href="../wordmarks/TrackCrate/wordmark-dark.png" download="TrackCrate-wordmark-dark.png">↓ 透明深色版</a>
-              <a href="../wordmarks/TrackCrate/wordmark-light.png" download="TrackCrate-wordmark-light.png">↓ 透明浅色版</a>
-            </div>
+      <!-- V3 -->
+      <div class="family-block" id="v3">
+        <div class="family-head">
+          <div>
+            <div class="family-title">V3 · 粉笔 × 油画棒撞色折射体（Prism Color-Pop）</div>
+            <div class="family-sub">零多余图形！直接把颜色写进后半段词身——`After` 白 + `Frame` 橘、`Light` 白 → `Diffusion` 七色折射、`Track` 白 + `Crate` 紫青。</div>
           </div>
+          <button class="family-use" onclick="applyFamily('v3')">全套应用到下方锁版 ↓</button>
         </div>
+        <div class="tri-grid" id="grid-v3"></div>
+      </div>
+
+      <!-- V4 -->
+      <div class="family-block" id="v4">
+        <div class="family-head">
+          <div>
+            <div class="family-title">V4 · 随性干粉笔签名体（Loose Chalk Script）</div>
+            <div class="family-sub">带律动与飞白的半连笔签名体 + 一撇干油画棒下划，像摄影师或独立厂牌主理人亲笔落款。</div>
+          </div>
+          <button class="family-use" onclick="applyFamily('v4')">全套应用到下方锁版 ↓</button>
+        </div>
+        <div class="tri-grid" id="grid-v4"></div>
       </div>
     </section>
 
-    <section>
-      <div class="kicker">01 · LOCKUPS</div>
-      <h2>图标 + 手写字标组合锁版</h2>
-      <p class="lead">横向锁版适合网站导航、GitHub README 顶部与 macOS 工具栏；纵向居中锁版适合首次启动页、关于窗口与竖版社媒海报。</p>
-
-      <div class="lockup-horiz">
-        <div class="lh-item">
-          <div class="lh-pair">
-            <img class="ico" src="../icons/AfterFrame/AfterFrame_512.png" alt="" />
-            <img class="wm-img" data-wm="AfterFrame" src="../wordmarks/AfterFrame/wordmark-dark.png" alt="AfterFrame" />
-          </div>
-          <span class="lh-spec">HORIZONTAL · ICON 1 : WORDMARK 0.88</span>
+    <!-- Live Lockup & Photo Overlay Tester -->
+    <section id="lockups">
+      <div class="sec-head">
+        <div>
+          <div class="kicker">LIVE LOCKUP &amp; OVERLAY STUDIO</div>
+          <h2>图标 + 手写字标实时搭配</h2>
         </div>
-
-        <div class="lh-item">
-          <div class="lh-pair">
-            <img class="ico" src="../icons/LightDiffusion/LightDiffusion_512.png" alt="" />
-            <img class="wm-img" data-wm="LightDiffusion" src="../wordmarks/LightDiffusion/wordmark-dark.png" alt="Light Diffusion" />
-          </div>
-          <span class="lh-spec">HORIZONTAL · ICON 1 : WORDMARK 0.88</span>
-        </div>
-
-        <div class="lh-item">
-          <div class="lh-pair">
-            <img class="ico" src="../icons/TrackCrate/TrackCrate_512.png" alt="" />
-            <img class="wm-img" data-wm="TrackCrate" src="../wordmarks/TrackCrate/wordmark-dark.png" alt="TrackCrate" />
-          </div>
-          <span class="lh-spec">HORIZONTAL · ICON 1 : WORDMARK 0.88</span>
+        <div class="links" style="font-size:13px;color:var(--muted)">
+          <span>整组切换：</span>
+          <button onclick="applyFamily('v1')">V1</button>
+          <button onclick="applyFamily('v2')">V2</button>
+          <button onclick="applyFamily('v3')">V3</button>
+          <button onclick="applyFamily('v4')">V4</button>
         </div>
       </div>
+      <p class="lead">可以给三款产品统一选同一套，也可以自由混搭（例如 `Light Diffusion` 用 V3 七色折射，`AfterFrame` 用 V4 签名体）。下方照片压字也会同步联动。</p>
 
-      <div class="lockup-vert">
-        <div class="lv-item">
-          <img class="ico" src="../icons/AfterFrame/AfterFrame_512.png" alt="" />
-          <img class="wm-img" data-wm="AfterFrame" src="../wordmarks/AfterFrame/wordmark-dark.png" alt="AfterFrame" />
-          <span>照片整理 · 聚类 · 切图</span>
-        </div>
-        <div class="lv-item">
-          <img class="ico" src="../icons/LightDiffusion/LightDiffusion_512.png" alt="" />
-          <img class="wm-img" data-wm="LightDiffusion" src="../wordmarks/LightDiffusion/wordmark-dark.png" alt="Light Diffusion" />
-          <span>自然语言本地 AI 显影</span>
-        </div>
-        <div class="lv-item">
-          <img class="ico" src="../icons/TrackCrate/TrackCrate_512.png" alt="" />
-          <img class="wm-img" data-wm="TrackCrate" src="../wordmarks/TrackCrate/wordmark-dark.png" alt="TrackCrate" />
-          <span>跨平台 BGM 检索收藏</span>
-        </div>
-      </div>
+      <div class="lockup-horiz" id="lockupList"></div>
+
+      <div class="photo-grid" id="photoGrid"></div>
     </section>
 
     <section>
-      <div class="kicker">02 · PHOTO OVERLAY</div>
-      <h2>直接压在真实摄影作品上</h2>
-      <p class="lead">因为已经抽离干净的 Alpha 透明通道，手写暖白粉笔字标可以直接叠在任意照片角落当个人水印或小红书封面署名。</p>
-
-      <div class="photo-grid">
-        <div class="photo-card">
-          <img class="bg" src="../sample-photos/photo_02_kyoto_rain.jpg" alt="Kyoto" />
-          <img class="wm-over" src="../wordmarks/AfterFrame/wordmark-dark.png" alt="AfterFrame" />
-        </div>
-        <div class="photo-card">
-          <img class="bg" src="../sample-photos/photo_01_alpenglow.jpg" alt="Alpenglow" />
-          <img class="wm-over" src="../wordmarks/LightDiffusion/wordmark-dark.png" alt="Light Diffusion" />
-        </div>
-        <div class="photo-card">
-          <img class="bg" src="../sample-photos/photo_08_vinyl_cafe.jpg" alt="Vinyl Cafe" />
-          <img class="wm-over" src="../wordmarks/TrackCrate/wordmark-dark.png" alt="TrackCrate" />
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="kicker">03 · GITHUB README SNIPPET</div>
-      <h2>直接贴进三款产品 README（自动跟随明暗模式）</h2>
-      <div class="code-block" id="readmeCode">&lt;picture&gt;
-  &lt;source media="(prefers-color-scheme: dark)" srcset="./wordmark-dark.png" /&gt;
-  &lt;source media="(prefers-color-scheme: light)" srcset="./wordmark-light.png" /&gt;
-  &lt;img alt="Light Diffusion" src="./wordmark-dark.png" height="56" /&gt;
-&lt;/picture&gt;</div>
-      <button class="copy-btn" id="copyBtn" onclick="copyCode()">复制 Markdown 代码</button>
+      <div class="kicker">GITHUB README ADAPTIVE SNIPPET</div>
+      <h2>自适应深浅模式的 README 引用代码</h2>
+      <div class="code-block" id="readmeCode"></div>
+      <button class="copy-btn" id="copyBtn" onclick="copyCode()">复制当前选型 README 代码</button>
     </section>
   </main>
 
   <script>
+    const APPS = [
+      { key: "AfterFrame",     label: "AfterFrame",     icon: "../icons/AfterFrame/AfterFrame_512.png",         photo: "../sample-photos/photo_02_kyoto_rain.jpg" },
+      { key: "LightDiffusion", label: "Light Diffusion",icon: "../icons/LightDiffusion/LightDiffusion_512.png", photo: "../sample-photos/photo_01_alpenglow.jpg" },
+      { key: "TrackCrate",     label: "TrackCrate",     icon: "../icons/TrackCrate/TrackCrate_512.png",         photo: "../sample-photos/photo_08_vinyl_cafe.jpg" }
+    ];
+    const VERS = ["v1", "v2", "v3", "v4"];
+
+    let medium = "dark";
     let boil = false, seed = 1;
+    const picked = { AfterFrame: "v3", LightDiffusion: "v3", TrackCrate: "v3" };
+
     setInterval(() => {
       if (!boil) return;
       seed = (seed % 7) + 1;
       document.getElementById("wmTurb").setAttribute("seed", String(seed));
     }, 350);
+
+    function variantSuffix() {
+      return medium === "light" ? "light" : "dark";
+    }
+
+    function wmSrc(appKey, ver, forceSuffix) {
+      return `../wordmarks/${appKey}/${ver}-${forceSuffix || variantSuffix()}.png`;
+    }
+
+    function renderFamilies() {
+      VERS.forEach(ver => {
+        const el = document.getElementById("grid-" + ver);
+        el.innerHTML = APPS.map(app => {
+          const isPicked = picked[app.key] === ver;
+          return `
+            <div class="wm-cell ${isPicked ? "picked" : ""}" onclick="pickOne('${app.key}','${ver}')">
+              <div class="wm-stage">
+                <img class="wm-img" src="${wmSrc(app.key, ver)}" alt="${app.label} ${ver}" />
+              </div>
+              <div class="wm-foot">
+                <span class="pick-tag">${app.label} · ${ver.toUpperCase()}${isPicked ? " ✓" : ""}</span>
+                <span>
+                  <a href="${wmSrc(app.key, ver, 'dark')}" download="${app.key}-${ver}-dark.png" onclick="event.stopPropagation()">↓深</a>
+                  &nbsp;
+                  <a href="${wmSrc(app.key, ver, 'light')}" download="${app.key}-${ver}-light.png" onclick="event.stopPropagation()">↓浅</a>
+                </span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      });
+    }
+
+    function renderLockups() {
+      document.getElementById("lockupList").innerHTML = APPS.map(app => {
+        const cur = picked[app.key];
+        return `
+          <div class="lh-item">
+            <div class="lh-pair">
+              <img class="ico" src="${app.icon}" alt="${app.label}" />
+              <img class="wm-img" src="${wmSrc(app.key, cur)}" alt="${app.label} ${cur}" />
+            </div>
+            <div class="lh-ver">
+              ${VERS.map(v => `<button class="${cur === v ? "active" : ""}" onclick="pickOne('${app.key}','${v}')">${v.toUpperCase()}</button>`).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("photoGrid").innerHTML = APPS.map(app => {
+        const cur = picked[app.key];
+        return `
+          <div class="photo-card">
+            <img class="bg" src="${app.photo}" alt="${app.label}" />
+            <img class="wm-over" src="${wmSrc(app.key, cur, 'dark')}" alt="${app.label}" />
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("readmeCode").textContent = APPS.map(app => {
+        const v = picked[app.key];
+        return `<!-- ${app.label} (${v.toUpperCase()}) -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./wordmarks/${app.key}/${v}-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="./wordmarks/${app.key}/${v}-light.png" />
+  <img alt="${app.label}" src="./wordmarks/${app.key}/${v}-dark.png" height="54" />
+</picture>`;
+      }).join("\n\n");
+    }
+
+    function pickOne(appKey, ver) {
+      picked[appKey] = ver;
+      renderFamilies();
+      renderLockups();
+    }
+
+    function applyFamily(ver) {
+      APPS.forEach(a => { picked[a.key] = ver; });
+      renderFamilies();
+      renderLockups();
+    }
+
+    function setMed(m) {
+      medium = m;
+      document.documentElement.setAttribute("data-medium", m);
+      document.getElementById("m-dark").classList.toggle("active", m === "dark");
+      document.getElementById("m-light").classList.toggle("active", m === "light");
+      document.getElementById("m-cyano").classList.toggle("active", m === "cyanotype");
+      renderFamilies();
+      renderLockups();
+    }
 
     function toggleBoil() {
       boil = !boil;
@@ -448,24 +532,16 @@
       b.textContent = boil ? "2 FPS 微抖：开" : "2 FPS 微抖：关";
     }
 
-    function setMed(m) {
-      document.documentElement.setAttribute("data-medium", m);
-      document.getElementById("m-dark").classList.toggle("active", m === "dark");
-      document.getElementById("m-light").classList.toggle("active", m === "light");
-      document.getElementById("m-cyano").classList.toggle("active", m === "cyanotype");
-      const variant = m === "light" ? "wordmark-light.png" : "wordmark-dark.png";
-      document.querySelectorAll("img[data-wm]").forEach(img => {
-        img.src = `../wordmarks/${img.dataset.wm}/${variant}`;
-      });
-    }
-
     function copyCode() {
       const txt = document.getElementById("readmeCode").textContent;
       if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
       const b = document.getElementById("copyBtn");
-      b.textContent = "已复制到剪贴板 ✓";
-      setTimeout(() => { b.textContent = "复制 Markdown 代码"; }, 1400);
+      b.textContent = "已复制 ✓";
+      setTimeout(() => { b.textContent = "复制当前选型 README 代码"; }, 1400);
     }
+
+    renderFamilies();
+    renderLockups();
   </script>
 </body>
 </html>
